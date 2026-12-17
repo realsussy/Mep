@@ -1,0 +1,103 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>mep</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef1fb;--fg:#14162b;--dim:#5d6180;--glass:#ffffffa8;--edge:#fff;--a:#4b3df5}
+@media(prefers-color-scheme:dark){:root{--bg:#0d0e1c;--fg:#f2f3ff;--dim:#a3a7c9;--glass:#24264499;--edge:#ffffff22;--a:#8d83ff}}
+*{box-sizing:border-box}
+body{margin:0;font:16px -apple-system,system-ui,sans-serif;color:var(--fg);background:radial-gradient(circle at 90% 0,#7ad7ff55,transparent 45%),radial-gradient(circle at 0 70%,#b08cff44,transparent 45%),var(--bg) fixed;min-height:100vh;padding:calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 160px)}
+h1{font-size:40px;margin:0 0 14px;letter-spacing:-1.5px}
+.g{background:var(--glass);border:1px solid var(--edge);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);box-shadow:0 8px 24px #0000001a}
+.app{display:flex;gap:12px;align-items:center;padding:12px;border-radius:24px;margin-bottom:10px}
+.app img,.ph{width:58px;height:58px;border-radius:14px;flex:none;object-fit:cover}
+.ph{display:grid;place-items:center;background:var(--a);color:#fff;font-size:26px;font-weight:700}
+.t{flex:1;min-width:0;overflow-wrap:anywhere}.t b{display:block}.t small{color:var(--dim)}
+button,.get,input,select{font:inherit;color:inherit;border:0;border-radius:99px;padding:11px 16px}
+button,.get{background:var(--a);color:#fff;font-weight:700;text-decoration:none}
+input,select{background:var(--glass);border:1px solid var(--edge);width:100%}
+.bar{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);border-radius:99px;padding:6px}
+.bar input{border:1px solid var(--edge);margin-bottom:6px}
+.bar{border-radius:34px}
+nav{display:flex;gap:4px}nav button{flex:1;background:none;color:var(--fg)}
+nav button[aria-current=page]{background:var(--glass);color:var(--a);box-shadow:inset 0 0 0 1px var(--edge),0 2px 10px #0002}
+[hidden]{display:none!important}
+.row{display:flex;gap:8px;margin:0 0 12px}
+#msg{color:var(--dim);margin:0 4px 12px}
+nav{position:relative}
+nav button{position:relative;z-index:1;display:grid;justify-items:center;gap:2px;font-size:12px;padding:8px;transition:color .25s}
+nav button[aria-current=page]{background:none;box-shadow:none}
+nav::before{content:"";position:absolute;top:0;bottom:0;left:0;width:calc((100% - 8px)/3);border-radius:99px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--edge),0 2px 10px #0002;transform:translateX(calc(var(--i,0)*(100% + 4px)));transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s}
+nav button[aria-current=page] svg{transform:scale(1.18)}
+button,.get{transition:transform .15s}button:active,.get:active{transform:scale(.92)}
+.in .app{animation:in .4s both;animation-delay:calc(var(--n)*45ms)}
+@keyframes in{from{opacity:0;transform:translateY(14px) scale(.97)}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+#splash{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:14px;background:var(--bg);transition:opacity .4s,visibility .4s}
+#splash.done{opacity:0;visibility:hidden}
+#splash .logo{width:112px;height:112px;animation:pop .6s cubic-bezier(.3,1.5,.5,1) both}
+#splash b{font-size:34px;letter-spacing:-1px}
+#load{position:absolute;left:0;right:0;bottom:0;height:6px;background:#8b5cf633}
+#load i{display:block;height:100%;background:linear-gradient(90deg,#6d28d9,#a855f7);transform-origin:left;animation:fill 1.9s ease-in-out both}
+@keyframes fill{from{transform:scaleX(0)}}
+@keyframes pop{from{opacity:0;transform:scale(.7)}}
+#splash .logo{overflow:visible}
+#splash .arrow{animation:drop .9s .35s cubic-bezier(.45,0,.35,1.25) both}
+@keyframes drop{0%{transform:translateY(-60vh);stroke:#8b5cf6}45%{stroke:#8b5cf6}60%,75%{stroke:#fff}100%{stroke:#6d28d9}}
+#splash b{animation:word .45s 1.25s ease-out both}
+@keyframes word{from{opacity:0;transform:translateY(12px)}}
+@media(prefers-reduced-motion:reduce){#splash .logo,#splash .arrow,#splash b,#load i{animation:none!important}}
+</style></head><body><div id="splash" role="status" aria-label="Loading mep">
+<svg class="logo" viewBox="0 0 100 100" style="width:112px;height:112px;fill:none;stroke:none" aria-hidden="true">
+<defs><linearGradient id="p" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a855f7"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs>
+<rect width="100" height="100" rx="23" fill="url(#p)"/>
+<path d="M25 37h50l-4 41a6 6 0 0 1-6 5H35a6 6 0 0 1-6-5z" fill="#fff"/>
+<path d="M37 37v-5a13 13 0 0 1 26 0v5" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+<path class="arrow" d="M50 47v22M41 61l9 9 9-9" stroke="#6d28d9" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg><b>mep</b><div id="load"><i></i></div></div>
+<h1 id="title">mep</h1><div id="tools">
+<div class="row"><input id="src" placeholder="GitHub source JSON link"><button id="add">Add</button></div>
+<div class="row"><select id="loader" aria-label="Sideloader"><option value="sidestore">Install with SideStore</option><option value="altstore">Install with AltStore</option><option value="file">Download IPA (Sideloadly)</option></select></div>
+</div><p id="msg"></p><main id="list"></main>
+<div class="bar g"><input id="q" type="search" placeholder="Search apps" hidden><nav><button data-tab="apps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Apps</button><button data-tab="recent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2"/></svg>Recent</button><button data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.5 15.5 20 20"/></svg>Search</button></nav></div>
+<script>
+const $=id=>document.getElementById(id);
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const gh=u=>{try{const x=new URL(u);return x.protocol==='https:'&&['github.com','raw.githubusercontent.com'].includes(x.hostname)||x.protocol==='https:'&&x.hostname.endsWith('.github.io')}catch{return false}};
+const raw=u=>u.replace(/^https:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\//,'https://raw.githubusercontent.com/$1/$2/');
+let tab='apps',recent=get('mep-recent',[]),added=get('mep-sources',[]),apps=[],failed=[];
+$('loader').value=get('mep-loader','sidestore');
+async function load(){
+  apps=[];failed=[];$('msg').textContent='Loading sources…';
+  await Promise.all(['apps.json',...added].map(async s=>{
+    try{const r=await fetch(s);if(!r.ok)throw 0;const j=await r.json();
+      for(const a of j.apps){const v=a.versions?.[0]||a;apps.push({name:String(a.name),dev:a.developerName||j.name||'',ver:v.version||'',icon:a.iconURL,url:v.downloadURL,from:j.name||s})}
+    }catch{failed.push(s)}
+  }));
+  draw();
+}
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e}
+function draw(){
+  const q=$('q').value.toLowerCase(),mode=$('loader').value;
+  const hits=tab==='recent'?recent:apps.filter(a=>tab!=='search'||(a.name+a.dev).toLowerCase().includes(q));
+  $('list').replaceChildren(...hits.map(a=>{
+    const row=el('div','app g'),t=el('div','t');row.style.setProperty('--n',Math.min(hits.indexOf(a),8));
+    let pic=el('div','ph',a.name[0]);
+    if(a.icon&&gh(a.icon)){pic=el('img');pic.src=a.icon;pic.alt=''}
+    t.append(el('b','',a.name),el('small','',[a.dev,a.ver,'from '+a.from].filter(Boolean).join(', ')));
+    row.append(pic,t);
+    if(a.url&&gh(a.url)){const l=el('a','get','Get');l.href=mode==='file'?a.url:mode+'://install?url='+encodeURIComponent(a.url);row.append(l);l.onclick=()=>{recent=[a,...recent.filter(x=>x.url!==a.url)].slice(0,20);put('mep-recent',recent)}}
+    return row}));
+  $('msg').textContent=tab==='recent'?(hits.length?'':'Nothing yet. Apps you tap Get on show up here.'):failed.length?'Could not load: '+failed.join(', '):hits.length?'':'No apps found.';
+}
+$('q').oninput=draw;
+function show(n){tab=n;document.querySelector('nav').style.setProperty('--i',['apps','recent','search'].indexOf(n));
+  $('list').classList.add('in');setTimeout(()=>$('list').classList.remove('in'),800);$('title').textContent={apps:'mep',recent:'Recent',search:'Search'}[n];$('tools').hidden=n!=='apps';$('q').hidden=n!=='search';
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===n?'page':'false'));draw();if(n==='search')$('q').focus()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+$('loader').onchange=()=>{put('mep-loader',$('loader').value);draw()};
+$('add').onclick=()=>{const u=raw($('src').value.trim());if(!gh(u)){$('msg').textContent='Paste an https GitHub link to a source JSON file.';return}
+  if(!added.includes(u)){added.push(u);put('mep-sources',added)}$('src').value='';load()};
+show('apps');const ready=load();
+Promise.all([Promise.race([ready,new Promise(d=>setTimeout(d,4000))]),new Promise(d=>setTimeout(d,2000))]).then(()=>$('splash').classList.add('done'));
+</script></body></html>
