@@ -1,10 +1,10 @@
 # mep
 
-A small app store for iPhone sideloading. mep reads source files hosted on GitHub and sends the IPA to your sideloader. It's a single HTML file that can be wrapped into an IPA.
+A small app store for iPhone sideloading. mep reads source files from any `https` link and sends the IPA to your sideloader. It's a single HTML file that can be wrapped into an IPA.
 
 ## Features
 
-- Add your own GitHub sources
+- Add your own sources or direct IPA links
 - Search apps by name or developer
 - Install with SideStore or AltStore, or download the IPA for Sideloadly
 - Recent tab with the last 20 apps you tapped Get on
@@ -12,7 +12,7 @@ A small app store for iPhone sideloading. mep reads source files hosted on GitHu
 
 ## Setup
 
-1. Upload `index.html` and `apps.json` to your repo.
+1. Upload `index.html`, `apps.json` and `icon.png` to your repo.
 2. Turn on GitHub Pages in Settings > Pages.
 3. Open the Pages link in Safari.
 
@@ -39,7 +39,7 @@ Edit `apps.json`:
 }
 ```
 
-Put the newest version first. Icons and downloads must be `https` links on GitHub.
+Put the newest version first. Icons and downloads must be `https` links.
 
 ## Share your own apps
 
