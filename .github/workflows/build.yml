@@ -12,6 +12,8 @@ jobs:
           APP=Payload/mep.app
           mkdir -p $APP
           cp index.html apps.json $APP/
+          sips -z 120 120 icon.png --out "$APP/Icon@2x.png"
+          sips -z 180 180 icon.png --out "$APP/Icon@3x.png"
           cat > App.swift <<'SWIFT'
           import UIKit
           import WebKit
@@ -81,6 +83,7 @@ jobs:
           <key>CFBundleSupportedPlatforms</key><array><string>iPhoneOS</string></array>
           <key>MinimumOSVersion</key><string>15.0</string>
           <key>UIDeviceFamily</key><array><integer>1</integer></array>
+          <key>CFBundleIcons</key><dict><key>CFBundlePrimaryIcon</key><dict><key>CFBundleIconFiles</key><array><string>Icon</string></array></dict></dict>
           <key>UILaunchScreen</key><dict/>
           <key>UIApplicationSceneManifest</key><dict><key>UIApplicationSupportsMultipleScenes</key><false/></dict>
           </dict></plist>
