@@ -19,6 +19,7 @@ jobs:
           import WebKit
 
           final class Web: UIViewController, WKURLSchemeHandler, WKNavigationDelegate {
+              var live = Set<ObjectIdentifier>()
               override func viewDidLoad() {
                   super.viewDidLoad()
                   let config = WKWebViewConfiguration()
@@ -33,6 +34,22 @@ jobs:
               // Serves the bundled files so fetch("apps.json") works
               func webView(_ w: WKWebView, start task: WKURLSchemeTask) {
                   let url = task.request.url!
+                  // Lets mep read sources from any https site (no CORS limits)
+                  if url.path == "/proxy",
+                     let u = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "u" })?.value,
+                     let target = URL(string: u), target.scheme == "https" {
+                      live.insert(ObjectIdentifier(task))
+                      URLSession.shared.dataTask(with: target) { data, _, _ in
+                          DispatchQueue.main.async {
+                              guard self.live.remove(ObjectIdentifier(task)) != nil else { return }
+                              guard let data = data else { task.didFailWithError(URLError(.cannotConnectToHost)); return }
+                              task.didReceive(HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: ["Content-Type": "application/json"])!)
+                              task.didReceive(data)
+                              task.didFinish()
+                          }
+                      }.resume()
+                      return
+                  }
                   guard let file = Bundle.main.url(forResource: url.lastPathComponent, withExtension: nil),
                         let data = try? Data(contentsOf: file) else {
                       task.didFailWithError(URLError(.fileDoesNotExist)); return
@@ -43,7 +60,7 @@ jobs:
                   task.didReceive(data)
                   task.didFinish()
               }
-              func webView(_ w: WKWebView, stop task: WKURLSchemeTask) {}
+              func webView(_ w: WKWebView, stop task: WKURLSchemeTask) { _ = live.remove(ObjectIdentifier(task)) }
               // SideStore, AltStore and download links open outside mep
               func webView(_ w: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
                   guard let url = action.request.url, url.scheme != "mep" else { return .allow }
