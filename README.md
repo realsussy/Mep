@@ -49,6 +49,16 @@ You don't need to fork mep.
 2. Replace the example with your app's details and IPA link.
 3. Share the link to your `apps.json`. People paste it into the source box in mep and tap Add.
 
+## New in this version
+
+- Tap an app for its page: screenshots, description, older versions and Share
+- SideStore's community source is built in
+- Apps you tapped Get on show an Update button when the source lists a newer version (mep can't see what's actually installed)
+
+## meplink (PC)
+
+The `meplink` folder is mep for Windows and Linux. Run the **Build meplink** workflow to get `meplink-win.exe` and `meplink-linux.AppImage` under Releases. On PC, Get downloads the IPA in your browser so you can use it with Sideloadly or SideStore.
+
 ## Notes
 
 - You need SideStore, AltStore or Sideloadly already set up.

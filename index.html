@@ -50,6 +50,12 @@ nav button{font-size:11px;padding:8px 2px}
 #chips{display:flex;gap:8px;overflow-x:auto;margin:0 0 12px;scrollbar-width:none}
 #chips button{flex:none;background:var(--glass);color:var(--fg);border:1px solid var(--edge)}
 #chips button[aria-pressed=true]{background:var(--a);color:#fff}
+body{max-width:760px;margin:0 auto}.bar{max-width:720px;margin:auto}.app{cursor:pointer}
+.sheet{position:fixed;inset:0;z-index:8;background:#0007;display:grid;align-items:end;max-width:none}
+.pane{max-height:86vh;overflow:auto;border-radius:28px 28px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 20px);animation:up .35s both;max-width:760px;width:100%;margin:auto auto 0}
+@keyframes up{from{transform:translateY(60px);opacity:0}}
+.pane .app{cursor:default;padding:0}.pane p{white-space:pre-wrap;overflow-wrap:anywhere}.x{float:right;background:var(--glass);color:var(--fg)}
+.shots{display:flex;gap:8px;overflow-x:auto;margin:12px 0}.shots img{height:240px;border-radius:14px}.ver{display:block;padding:8px 0;color:var(--a)}
 </style></head><body><div id="splash" role="status" aria-label="Loading mep">
 <svg class="logo" viewBox="0 0 100 100" style="width:112px;height:112px;fill:none;stroke:none" aria-hidden="true">
 <defs><linearGradient id="p" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a855f7"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs>
@@ -72,13 +78,35 @@ const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const ok=u=>{try{return new URL(u).protocol==='https:'}catch{return false}};
 const raw=u=>u.replace(/^https:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\//,'https://raw.githubusercontent.com/$1/$2/');
 let tab='apps',recent=get('mep-recent',[]),added=get('mep-sources',[]),apps=[],failed=[];
-$('loader').value=get('mep-loader','sidestore');
+$('loader').value=get('mep-loader',/Electron/.test(navigator.userAgent)?'file':'sidestore');
+const DEFAULT=['https://community-apps.sidestore.io/sidecommunity.json'];
+let installed=get('mep-installed',{});
+async function J(u){try{const r=await fetch(u);if(!r.ok)throw 0;return await r.json()}catch(e){
+  if(location.protocol!=='mep:')throw e;const r=await fetch('mep://app/proxy?u='+encodeURIComponent(u));if(!r.ok)throw e;return await r.json()}}
+const upd=a=>{const c=apps.find(x=>x.id===a.id)||a;return installed[a.id]!==undefined&&installed[a.id]!==c.ver};
+const got=a=>{installed[a.id]=(apps.find(x=>x.id===a.id)||a).ver;put('mep-installed',installed)};
+const link=u=>{const m=$('loader').value;return m==='file'?u:m+'://install?url='+encodeURIComponent(u)};
+async function share(a){const text=a.name+' on mep\n'+(a.url||'');try{if(navigator.share)await navigator.share({title:a.name,text});else await navigator.clipboard.writeText(text)}catch{}}
+function sheet(a){
+  const o=el('div','sheet'),c=el('div','pane g'),x=el('button','x','Close'),head=el('div','app'),t=el('div','t'),row=el('div','row');
+  x.onclick=()=>o.remove();o.onclick=e=>{if(e.target===o)o.remove()};
+  let pic=el('div','ph',a.name[0]);if(a.icon&&ok(a.icon)){pic=el('img');pic.src=a.icon;pic.alt=''}
+  t.append(el('b','',a.name),el('small','',[a.dev,a.ver].filter(Boolean).join(', ')));head.append(pic,t);c.append(x,head);
+  if(a.url&&ok(a.url)){const g=el('a','get',upd(a)?'Update':'Get');g.href=link(a.url);g.onclick=()=>{got(a);draw()};row.append(g)}
+  const sb=el('button','','Share');sb.onclick=()=>share(a);row.append(sb);row.style.marginTop='12px';c.append(row);
+  const pics=(a.shots||[]).filter(ok).slice(0,8);
+  if(pics.length){const sh=el('div','shots');pics.forEach(u=>{const i=el('img');i.src=u;i.alt='';sh.append(i)});c.append(sh)}
+  if(a.desc)c.append(el('p','',a.desc));
+  c.append(el('small','','From '+a.from));
+  const vs=(a.vers||[]).filter(v=>v.downloadURL&&ok(v.downloadURL)).slice(0,8);
+  if(vs.length>1){c.append(el('h3','','Versions'));vs.forEach(v=>{const l=el('a','ver',(v.version||'?')+(v.date?' ('+String(v.date).slice(0,10)+')':''));l.href=link(v.downloadURL);c.append(l)})}
+  o.append(c);document.body.append(o)}
 async function load(){
   const mine_=++gen,list=[],bad=[];$('msg').textContent='Loading sources…';
-  await Promise.all([...new Set(['apps.json',...added,...auto])].map(async s=>{
-    if(/\.ipa(\?|$)/i.test(s)){list.push({name:s.split('?')[0].split('/').pop().slice(0,-4)||'App',dev:'',ver:'',url:s,rank:Math.random(),about:'',from:new URL(s).hostname});return}
-    try{const r=await fetch(s);if(!r.ok)throw 0;const j=await r.json();
-      for(const a of j.apps){const v=a.versions?.[0]||a;list.push({rank:Math.random(),about:[a.subtitle,a.localizedDescription,a.category].join(' '),name:String(a.name),dev:a.developerName||j.name||'',ver:v.version||'',icon:a.iconURL,url:v.downloadURL,from:j.name||s})}
+  await Promise.all([...new Set(['apps.json',...DEFAULT,...added,...auto])].map(async s=>{
+    if(/\.ipa(\?|$)/i.test(s)){list.push({name:s.split('?')[0].split('/').pop().slice(0,-4)||'App',dev:'',ver:'',url:s,id:s,desc:'',shots:[],vers:[],rank:Math.random(),about:'',from:new URL(s).hostname});return}
+    try{const j=await J(s);
+      for(const a of j.apps){const v=a.versions?.[0]||a;list.push({rank:Math.random(),about:[a.subtitle,a.localizedDescription,a.category].join(' '),name:String(a.name),dev:a.developerName||j.name||'',ver:v.version||'',icon:a.iconURL,url:v.downloadURL,id:a.bundleIdentifier||a.appID||String(a.name),desc:a.localizedDescription||a.subtitle||'',shots:a.screenshotURLs||[],vers:a.versions||[],from:j.name||s})}
     }catch{bad.push(s)}
   }));
   if(mine_!==gen)return;
@@ -89,14 +117,15 @@ function draw(){
   const q=$('q').value.toLowerCase(),mode=$('loader').value;
   const hits=tab==='discover'?apps.filter(a=>cats[cat].test(a.name+' '+a.about)).sort((x,y)=>x.rank-y.rank):tab==='recent'?recent:apps.filter(a=>tab!=='search'||(a.name+a.dev).toLowerCase().includes(q));
   $('list').replaceChildren(...hits.slice(0,limit).map(a=>{
-    const row=el('div','app g'),t=el('div','t');row.style.setProperty('--n',Math.min(hits.indexOf(a),8));
+    const row=el('div','app g'),t=el('div','t');row.style.setProperty('--n',Math.min(hits.indexOf(a),8));row.onclick=()=>sheet(a);
     let pic=el('div','ph',a.name[0]);
     if(a.icon&&ok(a.icon)){pic=el('img');pic.src=a.icon;pic.alt=''}
     t.append(el('b','',a.name),el('small','',[a.dev,a.ver,'from '+a.from].filter(Boolean).join(', ')));
     row.append(pic,t);
-    if(a.url&&ok(a.url)){const l=el('a','get','Get');l.href=mode==='file'?a.url:mode+'://install?url='+encodeURIComponent(a.url);row.append(l);l.onclick=()=>{recent=[a,...recent.filter(x=>x.url!==a.url)].slice(0,20);put('mep-recent',recent)}}
+    if(a.url&&ok(a.url)){const l=el('a','get',upd(a)?'Update':'Get');l.href=mode==='file'?a.url:mode+'://install?url='+encodeURIComponent(a.url);row.append(l);l.onclick=e=>{e.stopPropagation();got(a);recent=[a,...recent.filter(x=>x.url!==a.url)].slice(0,20);put('mep-recent',recent)}}
     return row}));
   $('msg').textContent=tab==='discover'&&finding?'Finding apps on GitHub…':tab==='recent'?(hits.length?'':'Nothing yet. Apps you tap Get on show up here.'):failed.length?'Could not load: '+failed.join(', '):hits.length?'':'No apps found.';
+  const nu=apps.filter(upd).length;if(nu&&tab==='apps')$('msg').textContent=nu+(nu>1?' updates':' update')+' available';
 }
 const cats={All:/(?:)/,Emulators:/emulat|delta|retroarch|ppsspp|dolphin|console/i,Games:/game|minecraft|puzzle|arcade/i,Media:/music|video|player|photo|stream|podcast|manga|anime/i,Tools:/tool|utility|file|manager|terminal|editor|download/i,Social:/social|chat|messag|discord|reddit/i};
 let cat='All',limit=100;
@@ -109,7 +138,7 @@ function show(n){tab=n;document.querySelector('nav').style.setProperty('--i',['a
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===n?'page':'false'));draw();if(n==='search')$('q').focus()}
 function card(title,note,label,act){const c=el('div','app g'),t=el('div','t'),b=el('button','',label);t.append(el('b','',title),el('small','',note));b.onclick=()=>act(b);c.append(t,b);return c}
 function save(){put('mep-sources',added);mine();load()}
-function mine(){$('mine').replaceChildren(...added.map(u=>card(new URL(u).hostname,u,'Remove',()=>{added=added.filter(x=>x!==u);save()})))}
+function mine(){$('mine').replaceChildren(...DEFAULT.map(u=>{const c=card(new URL(u).hostname,u,'Built in',()=>{});c.lastChild.disabled=true;return c}),...added.map(u=>card(new URL(u).hostname,u,'Remove',()=>{added=added.filter(x=>x!==u);save()})))}
 async function search(q){
     const r=await fetch('https://api.github.com/search/repositories?per_page=15&q='+encodeURIComponent(q+' altstore source'));
     if(!r.ok)throw new Error(r.status===403||r.status===429?'GitHub search limit reached. Wait a minute.':'GitHub search failed.');
