@@ -25,7 +25,7 @@ nav button[aria-current=page]{background:var(--glass);color:var(--a);box-shadow:
 nav{position:relative}
 nav button{position:relative;z-index:1;display:grid;justify-items:center;gap:2px;font-size:12px;padding:8px;transition:color .25s}
 nav button[aria-current=page]{background:none;box-shadow:none}
-nav::before{content:"";position:absolute;top:0;bottom:0;left:0;width:calc((100% - 16px)/5);border-radius:99px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--edge),0 2px 10px #0002;transform:translateX(calc(var(--i,0)*(100% + 4px)));transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
+nav::before{content:"";position:absolute;top:0;bottom:0;left:0;width:calc((100% - 4px*(var(--c,5) - 1))/var(--c,5));border-radius:99px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--edge),0 2px 10px #0002;transform:translateX(calc(var(--i,0)*(100% + 4px)));transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s}
 nav button[aria-current=page] svg{transform:scale(1.18)}
 button,.get{transition:transform .15s}button:active,.get:active{transform:scale(.92)}
@@ -56,6 +56,9 @@ body{max-width:760px;margin:0 auto}.bar{max-width:720px;margin:auto}.app{cursor:
 @keyframes up{from{transform:translateY(60px);opacity:0}}
 .pane .app{cursor:default;padding:0}.pane p{white-space:pre-wrap;overflow-wrap:anywhere}.x{float:right;background:var(--glass);color:var(--fg)}
 .shots{display:flex;gap:8px;overflow-x:auto;margin:12px 0}.shots img{height:240px;border-radius:14px}.ver{display:block;padding:8px 0;color:var(--a)}
+textarea{width:100%;font:13px ui-monospace,monospace;color:inherit;background:var(--glass);border:1px solid var(--edge);border-radius:18px;padding:12px;margin-bottom:10px}
+.toast{position:fixed;top:calc(env(safe-area-inset-top) + 12px);left:50%;transform:translateX(-50%);z-index:20;padding:10px 18px;border-radius:99px}
+#dls .app button+button{margin-left:6px}
 </style></head><body><div id="splash" role="status" aria-label="Loading mep">
 <svg class="logo" viewBox="0 0 100 100" style="width:112px;height:112px;fill:none;stroke:none" aria-hidden="true">
 <defs><linearGradient id="p" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a855f7"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs>
@@ -67,10 +70,12 @@ body{max-width:760px;margin:0 auto}.bar{max-width:720px;margin:auto}.app{cursor:
 <h1 id="title">mep</h1><div id="tools">
 <div class="row"><select id="loader" aria-label="Sideloader"><option value="sidestore">Install with SideStore</option><option value="altstore">Install with AltStore</option><option value="file">Download IPA (Sideloadly)</option></select></div>
 </div><p id="msg"></p><div id="chips" hidden></div><main id="list"></main>
-<section id="sources" hidden><div class="row"><input id="src" placeholder="Source JSON or IPA link"><button id="add">Add</button></div>
+<section id="sources" hidden><div id="acct"></div><p id="acctmsg"></p><div class="row"><input id="src" placeholder="Source JSON or IPA link"><button id="add">Add</button></div>
 <div class="row"><input id="fq" type="search" placeholder="sidestore, emulator, ipa library"><button id="find">Find</button></div>
 <p id="status" role="status"></p><div id="found"></div><h2>Your sources</h2><div id="mine"></div></section>
-<div class="bar g"><input id="q" type="search" placeholder="Search apps" hidden><nav><button data-tab="apps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Apps</button><button data-tab="discover"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M15.5 8.5l-2 5-5 2 2-5z"/></svg>Discover</button><button data-tab="recent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2"/></svg>Recent</button><button data-tab="sources"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Sources</button><button data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.5 15.5 20 20"/></svg>Search</button></nav></div>
+<section id="pc" hidden><h2>Downloads</h2><p id="dlnote"></p><div id="dls"></div><h2>Source editor</h2>
+<textarea id="ed" rows="14" spellcheck="false" aria-label="apps.json"></textarea><div class="row"><button id="edv">Save apps.json</button><button id="edc">Copy</button></div><p id="edmsg"></p></section>
+<div class="bar g"><input id="q" type="search" placeholder="Search apps" hidden><nav><button data-tab="apps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Apps</button><button data-tab="discover"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M15.5 8.5l-2 5-5 2 2-5z"/></svg>Discover</button><button data-tab="recent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2"/></svg>Recent</button><button data-tab="sources"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Sources</button><button data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.5 15.5 20 20"/></svg>Search</button><button data-tab="pc" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v11H3zM8 20h8M12 16v4"/></svg>PC</button></nav></div>
 <script>
 const $=id=>document.getElementById(id);
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
@@ -79,12 +84,72 @@ const ok=u=>{try{return new URL(u).protocol==='https:'}catch{return false}};
 const raw=u=>u.replace(/^https:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\//,'https://raw.githubusercontent.com/$1/$2/');
 let tab='apps',recent=get('mep-recent',[]),added=get('mep-sources',[]),apps=[],failed=[];
 $('loader').value=get('mep-loader',/Electron/.test(navigator.userAgent)?'file':'sidestore');
+const PC=window.meplink;
+if(PC){document.querySelector('[data-tab="pc"]').hidden=false;document.querySelector('nav').style.setProperty('--c',6)}
+function toast(t){const d=el('div','toast g',t);document.body.append(d);setTimeout(()=>d.remove(),2800)}
+function dl(a,e){if(!PC||!a.url)return;e.preventDefault();toast('Downloading '+a.name+'…');
+  PC.download(a.url,a.name+(a.ver?' '+a.ver:'')).then(()=>toast('Saved to Downloads/mep'),()=>toast('Download failed'))}
+const TPL='{\n  "name": "My source",\n  "apps": [\n    {\n      "name": "App name",\n      "developerName": "You",\n      "iconURL": "https://",\n      "localizedDescription": "",\n      "versions": [{ "version": "1.0", "downloadURL": "https://" }]\n    }\n  ]\n}';
+async function pcTab(){
+  const l=await PC.list();
+  $('dls').replaceChildren(...l.map(d=>{const c=card(d.name,new Date(d.date).toLocaleString()+', '+(d.size/1048576).toFixed(1)+' MB','Open IPA',()=>PC.open(d.file));
+    const s=el('button','','Folder');s.onclick=()=>PC.show(d.file);c.append(s);return c}));
+  $('dlnote').textContent=l.length?'':'Nothing yet. Tap Get on an app.';
+}
+$('ed').value=get('mep-editor',TPL);$('ed').oninput=()=>put('mep-editor',$('ed').value);
+function edText(){try{const j=JSON.parse($('ed').value);if(!Array.isArray(j.apps))throw Error('needs an "apps" list');return $('ed').value}catch(e){$('edmsg').textContent='Not valid yet: '+e.message;return null}}
+$('edv').onclick=async()=>{const t=edText();if(t&&PC&&await PC.save(t))$('edmsg').textContent='Saved. Upload it to GitHub and share the link.'};
+$('edc').onclick=async()=>{const t=edText();if(t)try{await navigator.clipboard.writeText(t);$('edmsg').textContent='Copied.'}catch{}};
+const CLIENT_ID='PASTE_CLIENT_ID_HERE'; // from your GitHub OAuth app (see README)
+let token=get('mep-token',null),me=get('mep-me',null),gistId=get('mep-gist',null),syncTimer;
+async function post(url,form){
+  if(PC)return PC.post(url,form);
+  if(location.protocol==='mep:'){const r=await fetch('mep://app/proxy?u='+encodeURIComponent(url)+'&m=POST&b='+encodeURIComponent(form));return r.json()}
+  throw Error('Sign-in works in the mep app and meplink, not in a browser.')}
+const ghApi=(path,o={})=>fetch('https://api.github.com'+path,{...o,headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'}}).then(r=>{if(!r.ok)throw Error(r.status===401?'signin':'GitHub error '+r.status);return r.json()});
+function merge(d){
+  for(const u of d.sources||[])if(typeof u==='string'&&ok(u)&&!added.includes(u))added.push(u);
+  for(const k in d.installed||{})if(k!=='__proto__'&&typeof d.installed[k]==='string'&&!(k in installed))installed[k]=d.installed[k];
+  const seen=new Set(recent.map(x=>x.url));
+  for(const a of d.recent||[])if(a&&typeof a.name==='string'&&ok(a.url)&&!seen.has(a.url))recent.push(a);
+  recent=recent.slice(0,20);put('mep-sources',added);put('mep-installed',installed);put('mep-recent',recent)}
+async function pull(){
+  if(!gistId){const g=(await ghApi('/gists?per_page=100')).find(x=>x.description==='mep sync'&&x.files['mep-sync.json']);gistId=g?g.id:null}
+  if(!gistId)return;
+  const f=(await ghApi('/gists/'+gistId)).files['mep-sync.json'];
+  merge(JSON.parse(f.truncated?await(await fetch(f.raw_url)).text():f.content))}
+async function push(){
+  const files={'mep-sync.json':{content:JSON.stringify({sources:added,installed,recent:recent.map(a=>({name:a.name,url:a.url,ver:a.ver,id:a.id,icon:a.icon,dev:a.dev,from:a.from}))})}};
+  const g=gistId?await ghApi('/gists/'+gistId,{method:'PATCH',body:JSON.stringify({files})}):await ghApi('/gists',{method:'POST',body:JSON.stringify({description:'mep sync',public:false,files})});
+  gistId=g.id;put('mep-gist',gistId)}
+function syncSoon(){if(!token)return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>push().catch(()=>{}),1500)}
+function signOut(){token=me=gistId=null;put('mep-token',null);put('mep-me',null);put('mep-gist',null);acct()}
+function acct(msg){
+  $('acctmsg').textContent=msg||'';
+  $('acct').replaceChildren(token?card('Signed in as '+(me||'GitHub'),'Sources and updates sync through a private gist','Sign out',signOut):card('GitHub account','Sync your sources and updates between devices','Sign in',signIn))}
+async function signIn(){
+  try{
+    if(CLIENT_ID.startsWith('PASTE'))throw Error('Add your GitHub OAuth Client ID in index.html first (see README).');
+    const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+    const d=await post('https://github.com/login/device/code','client_id='+CLIENT_ID+'&scope=gist');
+    if(!d.device_code)throw Error(d.error_description||'GitHub refused the request.');
+    const c=el('div','app g'),t=el('div','t'),a=el('a','get','Open');a.href=d.verification_uri;
+    t.append(el('b','','Code: '+d.user_code),el('small','','Open GitHub, enter the code, then come back'));c.append(t,a);$('acct').replaceChildren(c);
+    const end=Date.now()+d.expires_in*1000;let wait=(d.interval||5)*1000;
+    while(Date.now()<end){
+      await sleep(wait);
+      const r=await post('https://github.com/login/oauth/access_token','client_id='+CLIENT_ID+'&device_code='+d.device_code+'&grant_type=urn:ietf:params:oauth:grant-type:device_code');
+      if(r.access_token){token=r.access_token;put('mep-token',token);
+        me=(await ghApi('/user')).login;put('mep-me',me);await pull();await push();mine();load();return acct('Signed in. Your sources now sync.')}
+      if(r.error==='slow_down')wait+=5000;else if(r.error!=='authorization_pending')throw Error(r.error_description||r.error)}
+    throw Error('The code expired. Try again.')
+  }catch(e){token=null;acct(e.message)}}
 const DEFAULT=['https://community-apps.sidestore.io/sidecommunity.json'];
 let installed=get('mep-installed',{});
 async function J(u){try{const r=await fetch(u);if(!r.ok)throw 0;return await r.json()}catch(e){
   if(location.protocol!=='mep:')throw e;const r=await fetch('mep://app/proxy?u='+encodeURIComponent(u));if(!r.ok)throw e;return await r.json()}}
 const upd=a=>{const c=apps.find(x=>x.id===a.id)||a;return installed[a.id]!==undefined&&installed[a.id]!==c.ver};
-const got=a=>{installed[a.id]=(apps.find(x=>x.id===a.id)||a).ver;put('mep-installed',installed)};
+const got=a=>{installed[a.id]=(apps.find(x=>x.id===a.id)||a).ver;put('mep-installed',installed);syncSoon()};
 const link=u=>{const m=$('loader').value;return m==='file'?u:m+'://install?url='+encodeURIComponent(u)};
 async function share(a){const text=a.name+' on mep\n'+(a.url||'');try{if(navigator.share)await navigator.share({title:a.name,text});else await navigator.clipboard.writeText(text)}catch{}}
 function sheet(a){
@@ -92,8 +157,10 @@ function sheet(a){
   x.onclick=()=>o.remove();o.onclick=e=>{if(e.target===o)o.remove()};
   let pic=el('div','ph',a.name[0]);if(a.icon&&ok(a.icon)){pic=el('img');pic.src=a.icon;pic.alt=''}
   t.append(el('b','',a.name),el('small','',[a.dev,a.ver].filter(Boolean).join(', ')));head.append(pic,t);c.append(x,head);
-  if(a.url&&ok(a.url)){const g=el('a','get',upd(a)?'Update':'Get');g.href=link(a.url);g.onclick=()=>{got(a);draw()};row.append(g)}
-  const sb=el('button','','Share');sb.onclick=()=>share(a);row.append(sb);row.style.marginTop='12px';c.append(row);
+  if(a.url&&ok(a.url)){const g=el('a','get',upd(a)?'Update':'Get');g.href=link(a.url);g.onclick=e=>{got(a);dl(a,e);draw()};row.append(g)}
+  const sb=el('button','','Share');sb.onclick=()=>share(a);row.append(sb);
+  if(PC&&a.url&&ok(a.url)){const q=el('button','','Send to phone');q.onclick=async()=>{q.disabled=true;const i=el('img');i.alt='QR code';i.style.cssText='display:block;margin:12px auto;border-radius:12px;background:#fff';
+    i.src=await PC.qr('sidestore://install?url='+encodeURIComponent(a.url));row.after(i)};row.append(q)}row.style.marginTop='12px';c.append(row);
   const pics=(a.shots||[]).filter(ok).slice(0,8);
   if(pics.length){const sh=el('div','shots');pics.forEach(u=>{const i=el('img');i.src=u;i.alt='';sh.append(i)});c.append(sh)}
   if(a.desc)c.append(el('p','',a.desc));
@@ -122,7 +189,7 @@ function draw(){
     if(a.icon&&ok(a.icon)){pic=el('img');pic.src=a.icon;pic.alt=''}
     t.append(el('b','',a.name),el('small','',[a.dev,a.ver,'from '+a.from].filter(Boolean).join(', ')));
     row.append(pic,t);
-    if(a.url&&ok(a.url)){const l=el('a','get',upd(a)?'Update':'Get');l.href=mode==='file'?a.url:mode+'://install?url='+encodeURIComponent(a.url);row.append(l);l.onclick=e=>{e.stopPropagation();got(a);recent=[a,...recent.filter(x=>x.url!==a.url)].slice(0,20);put('mep-recent',recent)}}
+    if(a.url&&ok(a.url)){const l=el('a','get',upd(a)?'Update':'Get');l.href=mode==='file'?a.url:mode+'://install?url='+encodeURIComponent(a.url);row.append(l);l.onclick=e=>{e.stopPropagation();got(a);dl(a,e);recent=[a,...recent.filter(x=>x.url!==a.url)].slice(0,20);put('mep-recent',recent)}}
     return row}));
   $('msg').textContent=tab==='discover'&&finding?'Finding apps on GitHub…':tab==='recent'?(hits.length?'':'Nothing yet. Apps you tap Get on show up here.'):failed.length?'Could not load: '+failed.join(', '):hits.length?'':'No apps found.';
   const nu=apps.filter(upd).length;if(nu&&tab==='apps')$('msg').textContent=nu+(nu>1?' updates':' update')+' available';
@@ -133,11 +200,11 @@ $('chips').replaceChildren(...Object.keys(cats).map(n=>{const b=el('button','',n
   b.onclick=()=>{cat=n;limit=30;[...$('chips').children].forEach(c=>c.setAttribute('aria-pressed',c===b));draw()};return b}));
 addEventListener('scroll',()=>{if(tab==='discover'&&limit<apps.length&&innerHeight+scrollY>document.body.offsetHeight-500){limit+=30;draw()}},{passive:true});
 $('q').oninput=draw;
-function show(n){tab=n;document.querySelector('nav').style.setProperty('--i',['apps','discover','recent','sources','search'].indexOf(n));
-  $('list').classList.add('in');setTimeout(()=>$('list').classList.remove('in'),800);$('title').textContent={apps:'mep',discover:'Discover',recent:'Recent',sources:'Sources',search:'Search'}[n];$('tools').hidden=n!=='apps';$('chips').hidden=n!=='discover';limit=n==='discover'?30:100;scrollTo(0,0);$('sources').hidden=n!=='sources';$('list').hidden=$('msg').hidden=n==='sources';if(n==='sources')mine();if(n==='discover')setTimeout(discover);$('q').hidden=n!=='search';
+function show(n){tab=n;document.querySelector('nav').style.setProperty('--i',['apps','discover','recent','sources','search','pc'].indexOf(n));
+  $('list').classList.add('in');setTimeout(()=>$('list').classList.remove('in'),800);$('title').textContent={apps:'mep',discover:'Discover',recent:'Recent',sources:'Sources',search:'Search',pc:'PC'}[n];$('tools').hidden=n!=='apps';$('chips').hidden=n!=='discover';limit=n==='discover'?30:100;scrollTo(0,0);$('sources').hidden=n!=='sources';$('list').hidden=$('msg').hidden=n==='sources'||n==='pc';$('pc').hidden=n!=='pc';if(n==='sources'){mine();acct()}if(n==='pc')pcTab();if(n==='discover')setTimeout(discover);$('q').hidden=n!=='search';
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===n?'page':'false'));draw();if(n==='search')$('q').focus()}
 function card(title,note,label,act){const c=el('div','app g'),t=el('div','t'),b=el('button','',label);t.append(el('b','',title),el('small','',note));b.onclick=()=>act(b);c.append(t,b);return c}
-function save(){put('mep-sources',added);mine();load()}
+function save(){put('mep-sources',added);syncSoon();mine();load()}
 function mine(){$('mine').replaceChildren(...DEFAULT.map(u=>{const c=card(new URL(u).hostname,u,'Built in',()=>{});c.lastChild.disabled=true;return c}),...added.map(u=>card(new URL(u).hostname,u,'Remove',()=>{added=added.filter(x=>x!==u);save()})))}
 async function search(q){
     const r=await fetch('https://api.github.com/search/repositories?per_page=15&q='+encodeURIComponent(q+' altstore source'));
@@ -169,7 +236,8 @@ $('find').onclick=find;
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
 $('loader').onchange=()=>{put('mep-loader',$('loader').value);draw()};
 $('add').onclick=()=>{const u=raw($('src').value.trim());if(!ok(u)){$('status').textContent='Paste an https link to a source JSON or IPA file.';return}
-  if(!added.includes(u)){added.push(u);put('mep-sources',added)}$('src').value='';load()};
+  if(!added.includes(u)){added.push(u);put('mep-sources',added);syncSoon()}$('src').value='';load()};
 show('apps');const ready=load();
+if(token)pull().then(()=>{mine();load()}).catch(()=>{});
 Promise.all([Promise.race([ready,new Promise(d=>setTimeout(d,4000))]),new Promise(d=>setTimeout(d,2000))]).then(()=>$('splash').classList.add('done'));
 </script></body></html>

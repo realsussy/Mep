@@ -57,7 +57,18 @@ You don't need to fork mep.
 
 ## meplink (PC)
 
-The `meplink` folder is mep for Windows and Linux. Run the **Build meplink** workflow to get `meplink-win.exe` and `meplink-linux.AppImage` under Releases. On PC, Get downloads the IPA in your browser so you can use it with Sideloadly or SideStore.
+The `meplink` folder is mep for Windows and Linux. Run the **Build meplink** workflow to get `meplink-win.exe` and `meplink-linux.AppImage` under Releases. On PC, Get saves the IPA to `Downloads/mep`. The PC tab lists your downloads (Open IPA, Folder) and has a source editor that saves `apps.json`. An app page has **Send to phone**, which shows a QR code for the SideStore install link.
+
+## Sign in with GitHub
+
+Syncs your sources, recents and update tracking between devices through a private gist. It works in the iPhone app and meplink, not in a browser.
+
+1. On GitHub: Settings > Developer settings > OAuth Apps > New OAuth App. Any name, and use your repo link for both URLs.
+2. Open the app you made and tick **Enable Device Flow**.
+3. Copy its **Client ID** (not a secret) and put it in `index.html` in place of `PASTE_CLIENT_ID_HERE`.
+4. Rebuild. In the Sources tab, tap **Sign in**, enter the code on GitHub, and you're in.
+
+mep asks for the `gist` permission, which is GitHub's only option for gists. It covers all your gists, so only sign in on devices you trust. Removing a source on one device may bring it back after the other device syncs.
 
 ## Notes
 
