@@ -100,7 +100,7 @@ $('ed').value=get('mep-editor',TPL);$('ed').oninput=()=>put('mep-editor',$('ed')
 function edText(){try{const j=JSON.parse($('ed').value);if(!Array.isArray(j.apps))throw Error('needs an "apps" list');return $('ed').value}catch(e){$('edmsg').textContent='Not valid yet: '+e.message;return null}}
 $('edv').onclick=async()=>{const t=edText();if(t&&PC&&await PC.save(t))$('edmsg').textContent='Saved. Upload it to GitHub and share the link.'};
 $('edc').onclick=async()=>{const t=edText();if(t)try{await navigator.clipboard.writeText(t);$('edmsg').textContent='Copied.'}catch{}};
-const CLIENT_ID='PASTE_CLIENT_ID_HERE'; // from your GitHub OAuth app (see README)
+const CLIENT_ID='Ov23lizQl0nsqzgxXTiG'; // from your GitHub OAuth app (see README)
 let token=get('mep-token',null),me=get('mep-me',null),gistId=get('mep-gist',null),syncTimer;
 async function post(url,form){
   if(PC)return PC.post(url,form);
