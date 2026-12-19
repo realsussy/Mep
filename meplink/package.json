@@ -5,13 +5,29 @@
   "main": "main.js",
   "author": "mep",
   "license": "MIT",
-  "devDependencies": { "electron": "33.2.1", "electron-builder": "25.1.8" },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  },
   "build": {
     "appId": "com.example.meplink",
     "productName": "meplink",
     "artifactName": "meplink-${os}.${ext}",
-    "files": ["main.js", "index.html", "apps.json", "icon.png"],
-    "win": { "target": "portable", "icon": "icon.png" },
-    "linux": { "target": "AppImage", "icon": "icon.png", "category": "Utility" }
+    "files": [
+      "main.js",
+      "index.html",
+      "apps.json",
+      "icon.png"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "icon.png"
+    },
+    "linux": {
+      "target": "AppImage",
+      "icon": "icon.png",
+      "category": "Utility"
+    },
+    "afterPack": "after-pack.js"
   }
 }
