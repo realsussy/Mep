@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Install with mep</title>
+<style>
+:root{color-scheme:light dark}
+body{margin:0;min-height:100vh;display:grid;place-content:center;gap:12px;padding:24px;font:17px -apple-system,system-ui,sans-serif;text-align:center;background:linear-gradient(160deg,#ede9fe,#c4b5fd) fixed}
+@media(prefers-color-scheme:dark){body{background:linear-gradient(160deg,#1e1b3a,#0d0e1c) fixed;color:#fff}}
+h1{margin:0 0 4px;overflow-wrap:anywhere}a{display:block;padding:14px 20px;border-radius:99px;background:#6d28d9;color:#fff;font-weight:700;text-decoration:none}
+a.alt{background:#ffffff40;color:inherit}p{margin:0;opacity:.7}
+</style></head><body>
+<h1 id="n">Install</h1><p>Choose how to install this app</p>
+<a id="s">Open in SideStore</a><a id="a" class="alt">Open in AltStore</a><a id="d" class="alt">Download IPA</a><p id="m"></p>
+<script>
+const q=new URLSearchParams(location.search),u=q.get('url');let good=false;
+try{good=new URL(u).protocol==='https:'}catch{}
+if(good){document.getElementById('n').textContent=(q.get('name')||'App').slice(0,60);
+  const e=encodeURIComponent(u);
+  document.getElementById('s').href='sidestore://install?url='+e;
+  document.getElementById('a').href='altstore://install?url='+e;
+  document.getElementById('d').href=u}
+else{document.getElementById('m').textContent='This link has no valid download. Scan the QR code again.';
+  document.querySelectorAll('a').forEach(a=>a.remove())}
+</script></body></html>

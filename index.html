@@ -100,7 +100,8 @@ $('ed').value=get('mep-editor',TPL);$('ed').oninput=()=>put('mep-editor',$('ed')
 function edText(){try{const j=JSON.parse($('ed').value);if(!Array.isArray(j.apps))throw Error('needs an "apps" list');return $('ed').value}catch(e){$('edmsg').textContent='Not valid yet: '+e.message;return null}}
 $('edv').onclick=async()=>{const t=edText();if(t&&PC&&await PC.save(t))$('edmsg').textContent='Saved. Upload it to GitHub and share the link.'};
 $('edc').onclick=async()=>{const t=edText();if(t)try{await navigator.clipboard.writeText(t);$('edmsg').textContent='Copied.'}catch{}};
-const CLIENT_ID='Ov23lizQl0nsqzgxXTiG'; // from your GitHub OAuth app (see README)
+const PAGES='https://realsussy.github.io/Mep/'; // your GitHub Pages address (used by the QR code)
+const CLIENT_ID='PASTE_CLIENT_ID_HERE'; // from your GitHub OAuth app (see README)
 let token=get('mep-token',null),me=get('mep-me',null),gistId=get('mep-gist',null),syncTimer;
 async function post(url,form){
   if(PC)return PC.post(url,form);
@@ -160,7 +161,7 @@ function sheet(a){
   if(a.url&&ok(a.url)){const g=el('a','get',upd(a)?'Update':'Get');g.href=link(a.url);g.onclick=e=>{got(a);dl(a,e);draw()};row.append(g)}
   const sb=el('button','','Share');sb.onclick=()=>share(a);row.append(sb);
   if(PC&&a.url&&ok(a.url)){const q=el('button','','Send to phone');q.onclick=async()=>{q.disabled=true;const i=el('img');i.alt='QR code';i.style.cssText='display:block;margin:12px auto;border-radius:12px;background:#fff';
-    i.src=await PC.qr('sidestore://install?url='+encodeURIComponent(a.url));row.after(i)};row.append(q)}row.style.marginTop='12px';c.append(row);
+    i.src=await PC.qr(PAGES+'install.html?url='+encodeURIComponent(a.url)+'&name='+encodeURIComponent(a.name));row.after(i)};row.append(q)}row.style.marginTop='12px';c.append(row);
   const pics=(a.shots||[]).filter(ok).slice(0,8);
   if(pics.length){const sh=el('div','shots');pics.forEach(u=>{const i=el('img');i.src=u;i.alt='';sh.append(i)});c.append(sh)}
   if(a.desc)c.append(el('p','',a.desc));
