@@ -34,21 +34,29 @@ jobs:
               // Serves the bundled files so fetch("apps.json") works
               func webView(_ w: WKWebView, start task: WKURLSchemeTask) {
                   let url = task.request.url!
-                  // Lets mep read sources from any https site (no CORS limits)
-                  if url.path == "/proxy",
-                     let u = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "u" })?.value,
-                     let target = URL(string: u), target.scheme == "https" {
-                      live.insert(ObjectIdentifier(task))
-                      URLSession.shared.dataTask(with: target) { data, _, _ in
-                          DispatchQueue.main.async {
-                              guard self.live.remove(ObjectIdentifier(task)) != nil else { return }
-                              guard let data = data else { task.didFailWithError(URLError(.cannotConnectToHost)); return }
-                              task.didReceive(HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: ["Content-Type": "application/json"])!)
-                              task.didReceive(data)
-                              task.didFinish()
+                  // Lets mep read sources from any https site (no CORS limits) and sign in to GitHub
+                  if url.path == "/proxy", let comps = URLComponents(url: url, resolvingAgainstBaseURL: false) {
+                      let q = Dictionary((comps.queryItems ?? []).map { ($0.name, $0.value ?? "") }, uniquingKeysWith: { a, _ in a })
+                      if let u = q["u"], let target = URL(string: u), target.scheme == "https" {
+                          var req = URLRequest(url: target)
+                          req.setValue("application/json, */*", forHTTPHeaderField: "Accept")
+                          if q["m"] == "POST", target.host == "github.com", target.path.hasPrefix("/login/") {
+                              req.httpMethod = "POST"
+                              req.httpBody = (q["b"] ?? "").data(using: .utf8)
+                              req.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
                           }
-                      }.resume()
-                      return
+                          live.insert(ObjectIdentifier(task))
+                          URLSession.shared.dataTask(with: req) { data, _, _ in
+                              DispatchQueue.main.async {
+                                  guard self.live.remove(ObjectIdentifier(task)) != nil else { return }
+                                  guard let data = data else { task.didFailWithError(URLError(.cannotConnectToHost)); return }
+                                  task.didReceive(HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: ["Content-Type": "application/json"])!)
+                                  task.didReceive(data)
+                                  task.didFinish()
+                              }
+                          }.resume()
+                          return
+                      }
                   }
                   guard let file = Bundle.main.url(forResource: url.lastPathComponent, withExtension: nil),
                         let data = try? Data(contentsOf: file) else {
