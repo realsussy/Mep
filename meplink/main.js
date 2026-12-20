@@ -37,7 +37,7 @@ ipcMain.handle('post', async (e, url, body) => {
 });
 
 app.whenReady().then(() => {
-  const w = new BrowserWindow({ width: 520, height: 900, title: 'meplink', icon: path.join(__dirname, 'icon.png'),
+  const w = new BrowserWindow({ width: 1100, height: 760, title: 'meplink', icon: path.join(__dirname, 'icon.png'),
     webPreferences: { webSecurity: false, preload: path.join(__dirname, 'preload.js') } }); // webSecurity off lets sources load without CORS limits
   w.setMenuBarVisibility(false);
   w.loadFile('index.html');
