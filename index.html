@@ -59,6 +59,16 @@ body{max-width:760px;margin:0 auto}.bar{max-width:720px;margin:auto}.app{cursor:
 textarea{width:100%;font:13px ui-monospace,monospace;color:inherit;background:var(--glass);border:1px solid var(--edge);border-radius:18px;padding:12px;margin-bottom:10px}
 .toast{position:fixed;top:calc(env(safe-area-inset-top) + 12px);left:50%;transform:translateX(-50%);z-index:20;padding:10px 18px;border-radius:99px}
 #dls .app button+button{margin-left:6px}
+.sheet.mid{align-items:center}.mid .pane{border-radius:28px;margin:auto;max-width:460px;width:calc(100% - 32px);padding:24px;text-align:center}.mid h2{margin:0 0 8px}
+.ring{position:fixed;z-index:31;width:68px;height:68px;border-radius:50%;box-shadow:0 0 0 3px #fff,0 0 0 100vmax #000b;transition:left .4s,top .4s;pointer-events:none}
+.block{position:fixed;inset:0;z-index:30}
+.tip{position:fixed;z-index:32;padding:16px;border-radius:24px}.tip p{margin:4px 0 12px}
+.desk body{max-width:none;margin:0;padding:28px 36px 40px 252px}
+.desk .bar{left:12px;top:12px;bottom:12px;right:auto;width:216px;max-width:none;margin:0;border-radius:28px;display:flex;flex-direction:column-reverse;justify-content:flex-end;padding:10px}
+.desk nav{flex-direction:column}.desk nav button{display:flex;justify-content:flex-start;gap:12px;height:46px;font-size:15px;padding:0 16px}
+.desk nav::before{width:100%;height:46px;transform:translateY(calc(var(--i,0)*50px))}
+.desk #list,.desk #found{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}.desk .app{margin:0}
+.desk .sheet{place-items:center}.desk .pane{border-radius:28px;max-width:640px;margin:auto}.desk h1{font-size:48px}
 </style></head><body><div id="splash" role="status" aria-label="Loading mep">
 <svg class="logo" viewBox="0 0 100 100" style="width:112px;height:112px;fill:none;stroke:none" aria-hidden="true">
 <defs><linearGradient id="p" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a855f7"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs>
@@ -86,6 +96,9 @@ let tab='apps',recent=get('mep-recent',[]),added=get('mep-sources',[]),apps=[],f
 $('loader').value=get('mep-loader',/Electron/.test(navigator.userAgent)?'file':'sidestore');
 const PC=window.meplink;
 if(PC){document.querySelector('[data-tab="pc"]').hidden=false;document.querySelector('nav').style.setProperty('--c',6)}
+const mq=matchMedia('(min-width: 900px)');
+const layout=()=>document.documentElement.classList.toggle('desk',!!PC||mq.matches);
+layout();mq.addEventListener('change',layout);
 function toast(t){const d=el('div','toast g',t);document.body.append(d);setTimeout(()=>d.remove(),2800)}
 function dl(a,e){if(!PC||!a.url)return;e.preventDefault();toast('Downloading '+a.name+'…');
   PC.download(a.url,a.name+(a.ver?' '+a.ver:'')).then(()=>toast('Saved to Downloads/mep'),()=>toast('Download failed'))}
@@ -100,6 +113,29 @@ $('ed').value=get('mep-editor',TPL);$('ed').oninput=()=>put('mep-editor',$('ed')
 function edText(){try{const j=JSON.parse($('ed').value);if(!Array.isArray(j.apps))throw Error('needs an "apps" list');return $('ed').value}catch(e){$('edmsg').textContent='Not valid yet: '+e.message;return null}}
 $('edv').onclick=async()=>{const t=edText();if(t&&PC&&await PC.save(t))$('edmsg').textContent='Saved. Upload it to GitHub and share the link.'};
 $('edc').onclick=async()=>{const t=edText();if(t)try{await navigator.clipboard.writeText(t);$('edmsg').textContent='Copied.'}catch{}};
+function welcome(force){
+  if(!force&&get('mep-welcome',false))return;put('mep-welcome',true);
+  const o=el('div','sheet mid'),c=el('div','pane g'),row=el('div','row'),cn=el('button','','Connect GitHub'),sk=el('button','','Skip for now');
+  row.style.justifyContent='center';row.append(cn,sk);
+  c.append(el('h2','','Welcome to '+(PC?'meplink':'mep')),el('p','','Find sideloading apps and sources, then install them with SideStore or AltStore. Connect GitHub to keep your sources and updates in sync between devices, or skip it for now.'),row);
+  o.append(c);document.body.append(o);
+  const next=()=>{o.remove();tour()};
+  sk.onclick=next;
+  cn.onclick=async()=>{await signIn(n=>c.replaceChildren(el('h2','','Connect GitHub'),n));next()}}
+function tour(){
+  const tabs=[...document.querySelectorAll('nav button')].filter(b=>!b.hidden),desk=document.documentElement.classList.contains('desk');
+  const say={apps:'Everything from your sources. Tap an app to see details, then Get to install it.',discover:'Scroll through apps from sources mep finds for you. Use the chips to filter.',recent:'Apps you tapped Get on, so you can find them again.',sources:'Add or find sources here, and sign in with GitHub to sync.',search:'Type a name to search every app.',pc:'Your downloads, a source editor, and QR codes to send apps to your phone.'};
+  const blk=el('div','block'),ring=el('div','ring'),tip=el('div','tip g');document.body.append(blk,ring,tip);
+  let i=0;const end=()=>{blk.remove();ring.remove();tip.remove();show('apps')};
+  const step=()=>{
+    const b=tabs[i];show(b.dataset.tab);const r=b.getBoundingClientRect(),cx=desk?r.left+34:r.left+r.width/2,cy=r.top+r.height/2;
+    ring.style.left=(cx-34)+'px';ring.style.top=(cy-34)+'px';
+    if(desk){tip.style.cssText='left:'+(r.right+28)+'px;top:'+Math.max(12,r.top-20)+'px;width:320px'}
+    else{tip.style.cssText='left:12px;right:12px;bottom:'+(innerHeight-r.top+30)+'px'}
+    const nx=el('button','',i===tabs.length-1?'Done':'Next'),sk=el('button','','Skip'),row=el('div','row');
+    nx.onclick=()=>{i++;i<tabs.length?step():end()};sk.onclick=end;row.append(nx,sk);
+    tip.replaceChildren(el('b','',b.textContent),el('p','',say[b.dataset.tab]||''),row)};
+  step()}
 const PAGES='https://realsussy.github.io/Mep/'; // your GitHub Pages address (used by the QR code)
 const CLIENT_ID='PASTE_CLIENT_ID_HERE'; // from your GitHub OAuth app (see README)
 let token=get('mep-token',null),me=get('mep-me',null),gistId=get('mep-gist',null),syncTimer;
@@ -127,15 +163,15 @@ function syncSoon(){if(!token)return;clearTimeout(syncTimer);syncTimer=setTimeou
 function signOut(){token=me=gistId=null;put('mep-token',null);put('mep-me',null);put('mep-gist',null);acct()}
 function acct(msg){
   $('acctmsg').textContent=msg||'';
-  $('acct').replaceChildren(token?card('Signed in as '+(me||'GitHub'),'Sources and updates sync through a private gist','Sign out',signOut):card('GitHub account','Sync your sources and updates between devices','Sign in',signIn))}
-async function signIn(){
+  $('acct').replaceChildren(token?card('Signed in as '+(me||'GitHub'),'Sources and updates sync through a private gist','Sign out',signOut):card('GitHub account','Sync your sources and updates between devices','Sign in',()=>signIn()),card('Welcome tour','See what each tab does','Replay',()=>welcome(true)))}
+async function signIn(render){
   try{
     if(CLIENT_ID.startsWith('PASTE'))throw Error('Add your GitHub OAuth Client ID in index.html first (see README).');
     const sleep=ms=>new Promise(r=>setTimeout(r,ms));
     const d=await post('https://github.com/login/device/code','client_id='+CLIENT_ID+'&scope=gist');
     if(!d.device_code)throw Error(d.error_description||'GitHub refused the request.');
     const c=el('div','app g'),t=el('div','t'),a=el('a','get','Open');a.href=d.verification_uri;
-    t.append(el('b','','Code: '+d.user_code),el('small','','Open GitHub, enter the code, then come back'));c.append(t,a);$('acct').replaceChildren(c);
+    t.append(el('b','','Code: '+d.user_code),el('small','','Open GitHub, enter the code, then come back'));c.append(t,a);(render||(n=>$('acct').replaceChildren(n)))(c);
     const end=Date.now()+d.expires_in*1000;let wait=(d.interval||5)*1000;
     while(Date.now()<end){
       await sleep(wait);
@@ -144,7 +180,7 @@ async function signIn(){
         me=(await ghApi('/user')).login;put('mep-me',me);await pull();await push();mine();load();return acct('Signed in. Your sources now sync.')}
       if(r.error==='slow_down')wait+=5000;else if(r.error!=='authorization_pending')throw Error(r.error_description||r.error)}
     throw Error('The code expired. Try again.')
-  }catch(e){token=null;acct(e.message)}}
+  }catch(e){token=null;acct(e.message);toast(e.message)}}
 const DEFAULT=['https://community-apps.sidestore.io/sidecommunity.json'];
 let installed=get('mep-installed',{});
 async function J(u){try{const r=await fetch(u);if(!r.ok)throw 0;return await r.json()}catch(e){
@@ -240,5 +276,5 @@ $('add').onclick=()=>{const u=raw($('src').value.trim());if(!ok(u)){$('status').
   if(!added.includes(u)){added.push(u);put('mep-sources',added);syncSoon()}$('src').value='';load()};
 show('apps');const ready=load();
 if(token)pull().then(()=>{mine();load()}).catch(()=>{});
-Promise.all([Promise.race([ready,new Promise(d=>setTimeout(d,4000))]),new Promise(d=>setTimeout(d,2000))]).then(()=>$('splash').classList.add('done'));
+Promise.all([Promise.race([ready,new Promise(d=>setTimeout(d,4000))]),new Promise(d=>setTimeout(d,2000))]).then(()=>{$('splash').classList.add('done');setTimeout(welcome,500)});
 </script></body></html>
