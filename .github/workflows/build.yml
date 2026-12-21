@@ -20,11 +20,22 @@ jobs:
 
           final class Web: UIViewController, WKURLSchemeHandler, WKNavigationDelegate {
               var live = Set<ObjectIdentifier>()
+              var web: WKWebView!
+              var pending: String?
+              var loaded = false
+              func webView(_ w: WKWebView, didFinish n: WKNavigation!) { loaded = true; flush() }
+              func open(_ u: String) { pending = u; if loaded { flush() } }
+              func flush() {
+                  guard let u = pending, let d = try? JSONSerialization.data(withJSONObject: [u]),
+                        let s = String(data: d, encoding: .utf8) else { return }
+                  pending = nil
+                  web.evaluateJavaScript("addFromLink(\(s)[0])")
+              }
               override func viewDidLoad() {
                   super.viewDidLoad()
                   let config = WKWebViewConfiguration()
                   config.setURLSchemeHandler(self, forURLScheme: "mep")
-                  let web = WKWebView(frame: view.bounds, configuration: config)
+                  web = WKWebView(frame: view.bounds, configuration: config)
                   web.autoresizingMask = [.flexibleWidth, .flexibleHeight]
                   web.scrollView.contentInsetAdjustmentBehavior = .never
                   web.navigationDelegate = self
@@ -79,10 +90,17 @@ jobs:
 
           final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
               var window: UIWindow?
+              var vc: Web?
+              func handle(_ url: URL?) {
+                  guard let url = url, url.scheme == "mepapp",
+                        let u = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "url" })?.value else { return }
+                  vc?.open(u)
+              }
+              func scene(_ scene: UIScene, openURLContexts ctx: Set<UIOpenURLContext>) { handle(ctx.first?.url) }
               func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
                   guard let scene = scene as? UIWindowScene else { return }
                   window = UIWindow(windowScene: scene)
-                  window?.rootViewController = Web()
+                  let root = Web(); vc = root; window?.rootViewController = root; handle(options.urlContexts.first?.url)
                   window?.makeKeyAndVisible()
               }
           }
@@ -109,6 +127,7 @@ jobs:
           <key>MinimumOSVersion</key><string>15.0</string>
           <key>UIDeviceFamily</key><array><integer>1</integer></array>
           <key>CFBundleIcons</key><dict><key>CFBundlePrimaryIcon</key><dict><key>CFBundleIconFiles</key><array><string>Icon</string></array></dict></dict>
+          <key>CFBundleURLTypes</key><array><dict><key>CFBundleURLSchemes</key><array><string>mepapp</string></array></dict></array>
           <key>UILaunchScreen</key><dict/>
           <key>UIApplicationSceneManifest</key><dict><key>UIApplicationSupportsMultipleScenes</key><false/></dict>
           </dict></plist>
