@@ -251,6 +251,11 @@ window.addFromLink=u=>{if(typeof u==='string'&&ok(u)){if(!added.includes(u)){add
 const ACC=['#7c3aed','#2563eb','#16a34a','#db2777','#ea580c'];
 function accent(c){const s=document.documentElement.style;if(c)s.setProperty('--a',c);else s.removeProperty('--a')}
 accent(get('mep-accent',null));
+const ICONS=[['','Default','#7c3aed'],['blue','Blue','#2563eb'],['green','Green','#16a34a'],['pink','Pink','#db2777'],['orange','Orange','#ea580c'],['dark','Dark','#1f1f2a']];
+function iconRow(){
+  const h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.icon,r=el('div','row');
+  if(!h)return el('small','','Changing the app icon works in the iPhone app.');
+  ICONS.forEach(([n,t,c])=>{const b=el('button','');b.style.cssText='width:48px;height:48px;padding:0;border-radius:12px;background:'+c;b.setAttribute('aria-label',t);b.onclick=()=>h.postMessage(n);r.append(b)});return r}
 function settings(){
   const pg=el('div','page'),top=el('div','ptop'),back=el('button','back','‹'),ps=el('div','psheet'),bd=el('div','pbody'),pick_=document.createElement('select'),sw=el('div','row');
   back.onclick=()=>pg.remove();top.append(back);
@@ -260,7 +265,7 @@ function settings(){
   const d=el('button','','Default');d.onclick=()=>{put('mep-accent',null);accent(null)};sw.append(d);
   const tb=el('button','','Replay welcome tour');tb.onclick=()=>{pg.remove();welcome(true)};
   const cl=el('button','','Clear all mep data');cl.onclick=()=>{if(cl.dataset.sure){try{Object.keys(localStorage).filter(k=>k.startsWith('mep-')).forEach(k=>localStorage.removeItem(k))}catch{}location.reload()}else{cl.dataset.sure=1;cl.textContent='Tap again to confirm'}};
-  bd.append(el('h3','','Installer'),pick_,el('h3','','Accent color'),sw,el('h3','','Help'),tb,el('h3','','Data'),cl,el('p','','mep 2.0. Your sources and updates are stored on this device, and in your private GitHub gist if you signed in.'));
+  bd.append(el('h3','','Installer'),pick_,el('h3','','App icon'),iconRow(),el('h3','','Accent color'),sw,el('h3','','Help'),tb,el('h3','','Data'),cl,el('p','','mep 2.0. Your sources and updates are stored on this device, and in your private GitHub gist if you signed in.'));
   ps.append(el('h2','','Settings'),bd);pg.append(top,ps);document.body.append(pg)}
 $('gear').onclick=settings;
 $('fadd').onclick=()=>{let j;try{j=JSON.parse($('ed').value)}catch{j=JSON.parse(TPL)}

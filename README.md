@@ -76,7 +76,7 @@ mep asks for the `gist` permission, which is GitHub's only option for gists. It 
 - **Apps tab chips:** All, A-Z, Newest, Size, Updates.
 - **Instant loading:** the last app list is cached, so mep opens with apps even offline.
 - **Share a source:** the Share button on a source opens `add.html`, whose button opens mep and adds it (`mepapp://add?url=...`). Upload `add.html` next to `install.html`.
-- **Settings (gear icon):** installer, accent color, replay tour, clear data.
+- **Settings (gear icon):** installer, app icon, accent color, replay tour, clear data. For app icons, upload the `icons` folder (five PNGs) to your repo before building.
 - **Discover:** a Featured row at the top.
 - **meplink editor:** a form to add apps to your `apps.json`.
 
