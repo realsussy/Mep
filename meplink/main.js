@@ -13,8 +13,9 @@ ipcMain.handle('dl', async (e, url, name) => {
   const file = path.join(dir(), String(name).replace(/[^\w.-]+/g, '_') + '.ipa');
   const res = await net.fetch(url);
   if (!res.ok) throw new Error('HTTP ' + res.status);
+  const total = +res.headers.get('content-length') || 0;
   const out = fs.createWriteStream(file); let size = 0;
-  for await (const c of res.body) { size += c.length; out.write(c); }
+  for await (const c of res.body) { size += c.length; out.write(c); e.sender.send('prog', { name, got: size, total }); }
   await new Promise(r => out.end(r));
   const item = { name, file, size, date: new Date().toISOString() };
   fs.writeFileSync(recFile(), JSON.stringify([item, ...rec().filter(x => x.file !== file)].slice(0, 50)));
