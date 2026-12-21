@@ -70,6 +70,16 @@ Syncs your sources, recents and update tracking between devices through a privat
 
 mep asks for the `gist` permission, which is GitHub's only option for gists. It covers all your gists, so only sign in on devices you trust. Removing a source on one device may bring it back after the other device syncs.
 
+## More features
+
+- **Library tab:** Saved (hearts) and Recent. Hearts sync with GitHub sign-in.
+- **Apps tab chips:** All, A-Z, Newest, Size, Updates.
+- **Instant loading:** the last app list is cached, so mep opens with apps even offline.
+- **Share a source:** the Share button on a source opens `add.html`, whose button opens mep and adds it (`mepapp://add?url=...`). Upload `add.html` next to `install.html`.
+- **Settings (gear icon):** installer, accent color, replay tour, clear data.
+- **Discover:** a Featured row at the top.
+- **meplink editor:** a form to add apps to your `apps.json`.
+
 ## Notes
 
 - You need SideStore, AltStore or Sideloadly already set up.
