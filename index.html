@@ -81,6 +81,8 @@ textarea{width:100%;font:13px ui-monospace,monospace;color:inherit;background:va
 .pshots img{height:min(52vh,420px);border-radius:28px;flex:none;scroll-snap-align:center;background:#2a2a2e}
 .pbody{padding:0 20px}.pbody p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;opacity:.85}.pbody .ver{color:#a78bfa}.pbody small{display:block;opacity:.6;margin-top:16px}
 .desk .ptop,.desk .phead,.desk .psheet{max-width:760px;margin-left:auto;margin-right:auto}.desk .phead{width:calc(100% - 24px)}
+.get.busy{display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%}
+.get.big.busy{width:54px;height:54px;padding:0}.get.busy svg{width:30px;height:30px}
 </style></head><body><div id="splash" role="status" aria-label="Loading mep">
 <svg class="logo" viewBox="0 0 100 100" style="width:112px;height:112px;fill:none;stroke:none" aria-hidden="true">
 <defs><linearGradient id="p" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a855f7"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs>
@@ -111,6 +113,32 @@ if(PC){document.querySelector('[data-tab="pc"]').hidden=false;document.querySele
 const mq=matchMedia('(min-width: 900px)');
 const layout=()=>document.documentElement.classList.toggle('desk',!!PC||mq.matches);
 layout();mq.addEventListener('change',layout);
+function ring(){
+  const NS='http://www.w3.org/2000/svg',s=document.createElementNS(NS,'svg'),mk=(n,at)=>{const c=document.createElementNS(NS,n);for(const k in at)c.setAttribute(k,at[k]);s.append(c);return c};
+  s.setAttribute('viewBox','0 0 36 36');
+  mk('circle',{cx:18,cy:18,r:15,fill:'none',stroke:'#ffffff55','stroke-width':3});
+  const fg=mk('circle',{cx:18,cy:18,r:15,fill:'none',stroke:'#fff','stroke-width':3,'stroke-linecap':'round','stroke-dasharray':94.25,'stroke-dashoffset':94.25,transform:'rotate(-90 18 18)'});
+  mk('rect',{x:14,y:14,width:8,height:8,rx:2,fill:'#fff'});
+  return{s,set:p=>fg.setAttribute('stroke-dashoffset',94.25*(1-Math.max(.03,p)))}}
+const prog={};
+if(PC)PC.onProgress(p=>{if(p.total)prog[p.name]=p.got/p.total});
+function getApp(a,l,e){
+  e.preventDefault();e.stopPropagation();
+  if(l._busy){if(l._cancel)l._cancel();return}
+  const key=a.name+(a.ver?' '+a.ver:''),r=ring(),orig=l.textContent,t0=performance.now(),inApp=location.protocol==='mep:';
+  const ms=a.size?Math.min(5000,Math.max(1000,a.size/15728.64)):2000;let raf;
+  const end=good=>{cancelAnimationFrame(raf);l._busy=false;l._cancel=null;l.classList.remove('busy');l.textContent=good?'Get':orig;
+    if(good){got(a);recent=[a,...recent.filter(x=>x.url!==a.url)].slice(0,20);put('mep-recent',recent);draw()}};
+  l._busy=true;l.classList.add('busy');l.replaceChildren(r.s);
+  if(PC){
+    prog[key]=0;toast('Downloading '+a.name+'…');
+    PC.download(a.url,key).then(()=>{r.set(1);toast('Saved to Downloads/mep');setTimeout(()=>end(true),300)},()=>{toast('Download failed');end(false)});
+    const tick=()=>{r.set(prog[key]||Math.min(.9,(performance.now()-t0)/4000));raf=requestAnimationFrame(tick)};tick();return}
+  if(!inApp)location.href=link(a.url);
+  l._cancel=()=>end(false);
+  const tick=()=>{const p=Math.min(1,(performance.now()-t0)/ms);r.set(p);
+    if(p<1)raf=requestAnimationFrame(tick);else{if(inApp)location.href=link(a.url);end(true)}};
+  tick()}
 function toast(t){const d=el('div','toast g',t);document.body.append(d);setTimeout(()=>d.remove(),2800)}
 function dl(a,e){if(!PC||!a.url)return;e.preventDefault();toast('Downloading '+a.name+'…');
   PC.download(a.url,a.name+(a.ver?' '+a.ver:'')).then(()=>toast('Saved to Downloads/mep'),()=>toast('Download failed'))}
@@ -206,7 +234,7 @@ function sheet(a){
   back.setAttribute('aria-label','Back');back.onclick=()=>pg.remove();top.append(back);
   let pic=el('div','ph ic',a.name[0]);if(a.icon&&ok(a.icon)){pic=el('img','ic');pic.src=a.icon;pic.alt=''}
   t.append(el('b','',a.name),el('small','',[a.dev,a.ver].filter(Boolean).join(' · ')));hd.append(pic,t);
-  if(a.url&&ok(a.url)){const g=el('a','get big',upd(a)?'Update':'Get');g.href=link(a.url);g.onclick=e=>{got(a);dl(a,e);draw()};hd.append(g)}
+  if(a.url&&ok(a.url)){const g=el('a','get big',upd(a)?'Update':'Get');g.href=link(a.url);g.onclick=e=>getApp(a,g,e);hd.append(g)}
   const tag=a.sub||(a.desc||'').split(/[.\n]/)[0].slice(0,70);
   if(tag)ps.append(el('h2','',tag));
   const pics=(a.shots||[]).filter(ok).slice(0,8);
@@ -225,7 +253,7 @@ async function load(){
   await Promise.all([...new Set(['apps.json',...DEFAULT,...added,...auto])].map(async s=>{
     if(/\.ipa(\?|$)/i.test(s)){list.push({name:s.split('?')[0].split('/').pop().slice(0,-4)||'App',dev:'',ver:'',url:s,id:s,desc:'',shots:[],vers:[],rank:Math.random(),about:'',from:new URL(s).hostname});return}
     try{const j=await J(s);
-      for(const a of j.apps){const v=a.versions?.[0]||a;list.push({rank:Math.random(),about:[a.subtitle,a.localizedDescription,a.category].join(' '),name:String(a.name),dev:a.developerName||j.name||'',ver:v.version||'',icon:a.iconURL,url:v.downloadURL,id:a.bundleIdentifier||a.appID||String(a.name),sub:a.subtitle||'',desc:a.localizedDescription||a.subtitle||'',shots:a.screenshotURLs||[],vers:a.versions||[],from:j.name||s})}
+      for(const a of j.apps){const v=a.versions?.[0]||a;list.push({rank:Math.random(),about:[a.subtitle,a.localizedDescription,a.category].join(' '),name:String(a.name),dev:a.developerName||j.name||'',ver:v.version||'',icon:a.iconURL,url:v.downloadURL,id:a.bundleIdentifier||a.appID||String(a.name),sub:a.subtitle||'',size:v.size||0,desc:a.localizedDescription||a.subtitle||'',shots:a.screenshotURLs||[],vers:a.versions||[],from:j.name||s})}
     }catch{bad.push(s)}
   }));
   if(mine_!==gen)return;
@@ -241,7 +269,7 @@ function draw(){
     if(a.icon&&ok(a.icon)){pic=el('img');pic.src=a.icon;pic.alt=''}
     t.append(el('b','',a.name),el('small','',[a.dev,a.ver,'from '+a.from].filter(Boolean).join(', ')));
     row.append(pic,t);
-    if(a.url&&ok(a.url)){const l=el('a','get',upd(a)?'Update':'Get');l.href=mode==='file'?a.url:mode+'://install?url='+encodeURIComponent(a.url);row.append(l);l.onclick=e=>{e.stopPropagation();got(a);dl(a,e);recent=[a,...recent.filter(x=>x.url!==a.url)].slice(0,20);put('mep-recent',recent)}}
+    if(a.url&&ok(a.url)){const l=el('a','get',upd(a)?'Update':'Get');l.href=mode==='file'?a.url:mode+'://install?url='+encodeURIComponent(a.url);row.append(l);l.onclick=e=>getApp(a,l,e)}
     return row}));
   $('msg').textContent=tab==='discover'&&finding?'Finding apps on GitHub…':tab==='recent'?(hits.length?'':'Nothing yet. Apps you tap Get on show up here.'):failed.length?'Could not load: '+failed.join(', '):hits.length?'':'No apps found.';
   const nu=apps.filter(upd).length;if(nu&&tab==='apps')$('msg').textContent=nu+(nu>1?' updates':' update')+' available';
