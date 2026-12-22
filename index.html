@@ -155,7 +155,7 @@ function devPanel(){
   const info=()=>{const bytes=store().reduce((n,k)=>n+k.length+(localStorage.getItem(k)||'').length,0);
     say(['Platform: '+(PC?'meplink':location.protocol==='mep:'?'iPhone app':'browser'),'Screen: '+innerWidth+'x'+innerHeight,
       'Sources: '+(1+DEFAULT.length+added.length+auto.length)+' ('+failed.length+' failed)','Apps loaded: '+apps.length,
-      'Saved: '+Object.keys(favs).length+', recent: '+recent.length,'Signed in: '+(token?'yes ('+me+')':'no'),
+      'Saved: '+Object.keys(favs).length+', recent: '+recent.length,'Signed in: '+(token?'yes ('+me+')':'no'),'Detected apps: '+(Object.keys(have).filter(k=>have[k]).join(', ')||'none'),
       'Stored data: '+(bytes/1024).toFixed(1)+' KB in '+store().length+' keys',
       ...(failed.length?['Failed: '+failed.join(', ')]:[]),...(dlog.length?['--- log ---',...dlog.slice(-15)]:[])].join('\n'))};
   const g1=grp();g1.append(btn('Refresh info',info),btn('Reload sources',()=>{load().then(info)}),
@@ -174,6 +174,12 @@ function devPanel(){
       say('Restored '+n+' keys. Restarting…');setTimeout(()=>location.reload(),800)}catch{say('That is not a valid backup.')}}));
   bd.append(out,el('h3','','Tools'),g1,el('h3','','Test a source'),url,g2,el('h3','','Backup'),tb,g3);
   ps.append(el('h2','','Developer mode'),bd);pg.append(top,ps);document.body.append(pg);info()}
+const SCHEMES=["sidestore", "altstore", "delta", "ish", "retroarch", "provenance", "ppsspp", "livecontainer", "feather"];
+let have={};
+const canopen=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.canopen;
+window.setInstalled=o=>{have=o||{};draw()};
+function checkApps(){if(canopen)canopen.postMessage(SCHEMES)}
+function openable(a){const k=(a.name+' '+(a.id||'')).toLowerCase();return SCHEMES.find(s=>have[s]&&new RegExp('\\b'+s+'\\b').test(k))}
 function closePage(p){p.classList.add('out');setTimeout(()=>p.remove(),280)}
 const hap=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.haptic;
 if(hap)document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('button,.get,.app,.fcard'))hap.postMessage(1)},{passive:true});
@@ -318,7 +324,7 @@ function iconRow(){
 function settings(){
   const pg=el('div','page'),top=el('div','ptop'),back=el('button','back','‹'),ps=el('div','psheet'),bd=el('div','pbody'),pick_=document.createElement('select'),sw=el('div','row');
   back.onclick=()=>closePage(pg);top.append(back);
-  [['sidestore','Install with SideStore'],['altstore','Install with AltStore'],['file','Download IPA']].forEach(([v,t])=>{const o=el('option','',t);o.value=v;pick_.append(o)});
+  [['sidestore','Install with SideStore'],['altstore','Install with AltStore'],['file','Download IPA']].forEach(([v,t])=>{const o=el('option','',t+(have[v]?' ✓':''));o.value=v;pick_.append(o)});
   pick_.value=$('loader').value;pick_.onchange=()=>{$('loader').value=pick_.value;$('loader').onchange()};
   ACC.forEach(c=>{const b=el('button','');b.style.cssText='width:36px;height:36px;padding:0;background:'+c;b.setAttribute('aria-label','Accent '+c);b.onclick=()=>{put('mep-accent',c);accent(c)};sw.append(b)});
   const d=el('button','','Default');d.onclick=()=>{put('mep-accent',null);accent(null)};sw.append(d);
@@ -347,7 +353,10 @@ function sheet(a){
   back.setAttribute('aria-label','Back');back.onclick=()=>closePage(pg);top.append(back);
   let pic=el('div','ph ic',a.name[0]);if(a.icon&&ok(a.icon)){pic=el('img','ic');pic.src=a.icon;pic.alt=''}
   t.append(el('b','',a.name),el('small','',[a.dev,a.ver].filter(Boolean).join(' · ')));hd.append(pic,t,heartBtn(a));
-  if(a.url&&ok(a.url)){const g=el('a','get big',upd(a)?'Update':'Get');g.href=link(a.url);g.onclick=e=>getApp(a,g,e);hd.append(g)}
+  const sc=openable(a);
+  if(a.url&&ok(a.url)){const g=el('a','get big',upd(a)?'Update':sc?'Open':'Get');g.href=link(a.url);
+    g.onclick=e=>{if(g.textContent==='Open'){e.preventDefault();location.href=sc+'://';return}getApp(a,g,e)};hd.append(g);
+    if(sc){const rb=el('a','get','Reinstall');rb.href=link(a.url);rb.onclick=e=>getApp(a,rb,e);row.append(rb)}}
   const tag=a.sub||(a.desc||'').split(/[.\n]/)[0].slice(0,70);
   if(tag)ps.append(el('h2','',tag));
   const pics=(a.shots||[]).filter(ok).slice(0,8);
@@ -382,11 +391,12 @@ function draw(){
     if(a.icon&&ok(a.icon)){pic=el('img');pic.src=a.icon;pic.alt=''}
     t.append(el('b','',a.name),el('small','',[a.dev,a.ver,'from '+a.from].filter(Boolean).join(', ')));
     row.append(pic,t,heartBtn(a));
-    if(a.url&&ok(a.url)){const l=el('a','get',upd(a)?'Update':'Get');l.href=mode==='file'?a.url:mode+'://install?url='+encodeURIComponent(a.url);row.append(l);l.onclick=e=>getApp(a,l,e)}
+    if(a.url&&ok(a.url)){const sc=openable(a),l=el('a','get',upd(a)?'Update':sc?'Open':'Get');l.href=mode==='file'?a.url:mode+'://install?url='+encodeURIComponent(a.url);row.append(l);l.onclick=e=>{if(l.textContent==='Open'){e.preventDefault();e.stopPropagation();location.href=sc+'://';return}getApp(a,l,e)}}
     return row}));
   if(tab==='discover'&&sel.discover==='All'&&hits.length>5)$('list').prepend(featRow(hits));
   $('msg').textContent=tab==='discover'&&finding?'Finding apps on GitHub…':tab==='recent'?(hits.length?'':(sel.recent==='Saved'?'Tap the heart on an app to save it here.':'Nothing yet. Apps you tap Get on show up here.')):failed.length?'Could not load: '+failed.join(', '):hits.length?'':'No apps found.';
   const nu=apps.filter(upd).length;if(nu&&tab==='apps')$('msg').textContent=nu+(nu>1?' updates':' update')+' available';
+  if(canopen&&tab==='apps'&&'sidestore' in have&&!have.sidestore&&!have.altstore)$('msg').textContent='SideStore or AltStore not found on this iPhone. Get needs one of them.';
 }
 const cats={All:/(?:)/,Emulators:/emulat|delta|retroarch|ppsspp|dolphin|console/i,Games:/game|minecraft|puzzle|arcade/i,Media:/music|video|player|photo|stream|podcast|manga|anime/i,Tools:/tool|utility|file|manager|terminal|editor|download/i,Social:/social|chat|messag|discord|reddit/i};
 let limit=100;
@@ -433,6 +443,7 @@ $('loader').onchange=()=>{put('mep-loader',$('loader').value);draw()};
 $('add').onclick=()=>{const u=raw($('src').value.trim());if(!ok(u)){$('status').textContent='Paste an https link to a source JSON or IPA file.';return}
   if(!added.includes(u)){added.push(u);put('mep-sources',added);syncSoon()}$('src').value='';load()};
 (()=>{const l=$('l3');for(let i=0;i<32;i++){const d=document.createElement('div');d.className='slice';d.style.transform='translateZ('+(i-16)+'px)';d.style.filter='brightness('+(0.5+i*0.015)+')';l.prepend(d)}})();
+if(canopen){checkApps();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkApps()})}
 show('apps');const ready=load();
 if(token)pull().then(()=>{mine();load()}).catch(()=>{});
 Promise.all([Promise.race([ready,new Promise(d=>setTimeout(d,4000))]),new Promise(d=>setTimeout(d,2000))]).then(()=>{const sp=$('splash');sp.classList.add('reveal');setTimeout(()=>{sp.classList.add('done');setTimeout(welcome,500)},1500)});
