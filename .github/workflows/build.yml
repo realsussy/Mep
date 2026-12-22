@@ -32,9 +32,10 @@ jobs:
               var loaded = false
               func webView(_ w: WKWebView, didFinish n: WKNavigation!) { loaded = true; flush() }
               func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {
+                  if m.name == "haptic" { UIImpactFeedbackGenerator(style: .light).impactOccurred(); return }
                   guard m.name == "icon" else { return }
                   let n = m.body as? String ?? ""
-                  UIApplication.shared.setAlternateIconName(["blue", "green", "pink", "orange", "dark"].contains(n) ? n : nil)
+                  UIApplication.shared.setAlternateIconName(["blue", "green", "pink", "orange", "dark", "3d"].contains(n) ? n : nil)
               }
               func open(_ u: String) { pending = u; if loaded { flush() } }
               func flush() {
@@ -48,6 +49,7 @@ jobs:
                   let config = WKWebViewConfiguration()
                   config.setURLSchemeHandler(self, forURLScheme: "mep")
                   config.userContentController.add(self, name: "icon")
+                  config.userContentController.add(self, name: "haptic")
                   web = WKWebView(frame: view.bounds, configuration: config)
                   web.autoresizingMask = [.flexibleWidth, .flexibleHeight]
                   web.scrollView.contentInsetAdjustmentBehavior = .never
@@ -139,7 +141,7 @@ jobs:
           <key>CFBundleSupportedPlatforms</key><array><string>iPhoneOS</string></array>
           <key>MinimumOSVersion</key><string>15.0</string>
           <key>UIDeviceFamily</key><array><integer>1</integer></array>
-          <key>CFBundleIcons</key><dict><key>CFBundlePrimaryIcon</key><dict><key>CFBundleIconFiles</key><array><string>Icon</string></array></dict><key>CFBundleAlternateIcons</key><dict><key>blue</key><dict><key>CFBundleIconFiles</key><array><string>Icon-blue</string></array></dict><key>green</key><dict><key>CFBundleIconFiles</key><array><string>Icon-green</string></array></dict><key>pink</key><dict><key>CFBundleIconFiles</key><array><string>Icon-pink</string></array></dict><key>orange</key><dict><key>CFBundleIconFiles</key><array><string>Icon-orange</string></array></dict><key>dark</key><dict><key>CFBundleIconFiles</key><array><string>Icon-dark</string></array></dict></dict></dict>
+          <key>CFBundleIcons</key><dict><key>CFBundlePrimaryIcon</key><dict><key>CFBundleIconFiles</key><array><string>Icon</string></array></dict><key>CFBundleAlternateIcons</key><dict><key>blue</key><dict><key>CFBundleIconFiles</key><array><string>Icon-blue</string></array></dict><key>green</key><dict><key>CFBundleIconFiles</key><array><string>Icon-green</string></array></dict><key>pink</key><dict><key>CFBundleIconFiles</key><array><string>Icon-pink</string></array></dict><key>orange</key><dict><key>CFBundleIconFiles</key><array><string>Icon-orange</string></array></dict><key>dark</key><dict><key>CFBundleIconFiles</key><array><string>Icon-dark</string></array></dict><key>3d</key><dict><key>CFBundleIconFiles</key><array><string>Icon-3d</string></array></dict></dict></dict>
           <key>CFBundleURLTypes</key><array><dict><key>CFBundleURLSchemes</key><array><string>mepapp</string></array></dict></array>
           <key>UILaunchScreen</key><dict/>
           <key>UIApplicationSceneManifest</key><dict><key>UIApplicationSupportsMultipleScenes</key><false/></dict>
