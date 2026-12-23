@@ -107,6 +107,21 @@ textarea{width:100%;font:13px ui-monospace,monospace;color:inherit;background:va
 .get:active,.row>button:active,.app>button:not(.heart):active,.back:active,.tip button:active,.mid button:active{transform:translateY(3px);box-shadow:0 1px 0 #0000004d,0 2px 6px #0000002e}
 .page input,.page select,.page textarea{background:#ffffff1f;border:1px solid #ffffff33;color:#fff}.pbody .row{flex-wrap:wrap}.pbody input,.pbody textarea{margin:8px 0}
 pre.dout{white-space:pre-wrap;overflow-wrap:anywhere;background:#0007;border-radius:16px;padding:12px;font:12px ui-monospace,monospace;min-height:90px;text-align:left}
+html button:not(.heart):not([data-tab]),html .get{background:linear-gradient(145deg,#ffffffe6 0%,#e4d9fbd9 52%,#cfe6fad1 100%);color:#34207a;border:1px solid #ffffffb8;font-weight:700;-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);box-shadow:inset 0 1px 0 #fffffff0,inset 0 -6px 12px #b9a6f42e,0 6px 18px #7a5cc82e;transition:transform .12s,box-shadow .12s}
+html button:not(.heart):not([data-tab]):active,html .get:active{transform:translateY(1px) scale(.97);box-shadow:inset 0 1px 0 #fff,inset 0 -2px 6px #b9a6f433,0 2px 8px #7a5cc82e}
+html button:disabled{opacity:.55}
+html #chips button[aria-pressed=true]{background:linear-gradient(145deg,#d6c8ff,#a9d6ff);box-shadow:inset 0 1px 0 #fff,0 6px 18px #7a5cc83d}
+html a.get.get{background:linear-gradient(180deg,#ffffff4d 0%,#ffffff14 49%,#ffffff00 51%),linear-gradient(180deg,#6b5dc6,#4a3d9f);color:#fff;border:0;letter-spacing:.03em;text-decoration:none;text-shadow:0 1px 1px #1f175a66;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 2px 6px #3a2f8040,inset 0 1px 0 #ffffff80,inset 0 -1px 0 #00000026}
+html a.get.get.open{background:linear-gradient(180deg,#ffffff4d 0%,#ffffff14 49%,#ffffff00 51%),linear-gradient(180deg,#36867d,#25605a)}
+html a.get.get.ghost{background:linear-gradient(180deg,#ffffff4d 0%,#ffffff14 49%,#ffffff00 51%),linear-gradient(180deg,#5d6585,#3d4560)}
+html a.get.get:active{transform:translateY(1px) scale(.97);filter:brightness(.94);box-shadow:0 1px 3px #3a2f8040,inset 0 1px 0 #ffffff40,inset 0 -1px 0 #00000026}
+.get,nav button,.back,#gear,.row>button,.tip button,.mid button{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.lq{position:relative;z-index:3}
+.lq::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--lx,50%) var(--ly,35%),#ffffffb3,#ffffff00 60%);opacity:var(--lo,0);transition:opacity .2s}
+nav.drag::before{transition:none;transform:translateX(calc(var(--i,0)*(100% + 4px))) scale(1.14);box-shadow:inset 0 0 0 1px var(--edge),0 6px 18px #0003}
+.desk nav.drag::before{transform:translateY(calc(var(--i,0)*50px)) scale(1.06)}
+.icons-only nav button{font-size:0;gap:0}.icons-only nav button svg{width:26px;height:26px}
+.desk.icons-only nav button{justify-content:center}
 </style></head><body><div id="splash" role="status" aria-label="Loading mep">
 <div class="stage"><div class="logo3d" id="l3"><svg class="logo" viewBox="0 0 100 100" style="width:112px;height:112px;fill:none;stroke:none" aria-hidden="true">
 <defs><linearGradient id="p" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a855f7"/><stop offset="1" stop-color="#5b21b6"/></linearGradient></defs>
@@ -183,13 +198,57 @@ function openable(a){const k=(a.name+' '+(a.id||'')).toLowerCase();return SCHEME
 function closePage(p){p.classList.add('out');setTimeout(()=>p.remove(),280)}
 const hap=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.haptic;
 if(hap)document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('button,.get,.app,.fcard'))hap.postMessage(1)},{passive:true});
+(()=>{
+  if(!document.addEventListener||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const SEL='.get,.back,#gear,.row>button,.tip button,.mid button,#chips button';let cur=null,sup=false;
+  document.addEventListener('pointerdown',e=>{
+    const el=e.target.closest&&e.target.closest(SEL);if(!el||el.disabled)return;
+    cur={el,x:e.clientX,y:e.clientY,id:e.pointerId,moved:0,r:el.getBoundingClientRect()};
+    el.classList.add('lq');el.style.setProperty('--lo',.9);el.style.transition='transform .18s cubic-bezier(.2,.8,.3,1)';el.style.transform='scale(1.1)';
+    try{el.setPointerCapture(e.pointerId)}catch{}});
+  document.addEventListener('pointermove',e=>{
+    if(!cur||e.pointerId!==cur.id)return;
+    const dx=e.clientX-cur.x,dy=e.clientY-cur.y,d=Math.hypot(dx,dy),el=cur.el;cur.moved=Math.max(cur.moved,d);
+    const st=1+Math.min(d/220,.4),sq=1/Math.sqrt(st),a=Math.atan2(dy,dx);
+    el.style.transition='none';
+    el.style.transform='translate('+Math.tanh(dx/110)*26+'px,'+Math.tanh(dy/110)*26+'px) rotate('+a+'rad) scale('+st*1.1+','+sq*1.1+') rotate('+(-a)+'rad)';
+    el.style.setProperty('--lx',((e.clientX-cur.r.left)/cur.r.width*100)+'%');el.style.setProperty('--ly',((e.clientY-cur.r.top)/cur.r.height*100)+'%')});
+  const end=e=>{
+    if(!cur||e.pointerId!==cur.id)return;const el=cur.el,moved=cur.moved;cur=null;
+    if(moved>14){sup=true;setTimeout(()=>{sup=false},60)}
+    el.style.setProperty('--lo',0);el.style.transition='transform .6s cubic-bezier(.2,1.7,.35,1)';el.style.transform='';
+    setTimeout(()=>{el.style.transition='';el.classList.remove('lq')},640)};
+  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+  document.addEventListener('click',e=>{if(sup){e.preventDefault();e.stopPropagation();sup=false}},true);
+})();
+(()=>{
+  const nav=document.querySelector('nav');if(!nav||!nav.addEventListener)return;
+  let s=null,sup=false;
+  const tabs=()=>[...nav.querySelectorAll('button')].filter(b=>!b.hidden);
+  nav.addEventListener('pointerdown',e=>{s={id:e.pointerId,x:e.clientX,y:e.clientY,r:nav.getBoundingClientRect(),on:false,i:0,last:-1}});
+  nav.addEventListener('pointermove',e=>{
+    if(!s||e.pointerId!==s.id)return;
+    if(!s.on){if(Math.hypot(e.clientX-s.x,e.clientY-s.y)<10)return;s.on=true;nav.classList.add('drag');try{nav.setPointerCapture(e.pointerId)}catch{}}
+    const c=tabs().length,desk=document.documentElement.classList.contains('desk');
+    s.i=Math.max(0,Math.min(c-1,desk?(e.clientY-s.r.top)/50-.5:(e.clientX-s.r.left)/s.r.width*c-.5));
+    nav.style.setProperty('--i',s.i);
+    const q=Math.round(s.i);if(q!==s.last){s.last=q;if(hap)hap.postMessage(1)}});
+  const end=e=>{
+    if(!s||e.pointerId!==s.id)return;const d=s;s=null;
+    if(!d.on)return;nav.classList.remove('drag');sup=true;setTimeout(()=>{sup=false},80);
+    const t=tabs()[Math.round(d.i)];if(t)show(t.dataset.tab)};
+  nav.addEventListener('pointerup',end);nav.addEventListener('pointercancel',end);
+  nav.addEventListener('click',e=>{if(sup){e.preventDefault();e.stopPropagation();sup=false}},true);
+})();
+document.documentElement.classList.toggle('icons-only',!!get('mep-iconsonly',false));
+document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-label',b.textContent));
 const mq=matchMedia('(min-width: 900px)');
 const layout=()=>document.documentElement.classList.toggle('desk',!!PC||mq.matches);
 layout();mq.addEventListener('change',layout);
 function ring(){
   const NS='http://www.w3.org/2000/svg',s=document.createElementNS(NS,'svg'),mk=(n,at)=>{const c=document.createElementNS(NS,n);for(const k in at)c.setAttribute(k,at[k]);s.append(c);return c};
   s.setAttribute('viewBox','0 0 36 36');
-  mk('circle',{cx:18,cy:18,r:15,fill:'none',stroke:'#ffffff55','stroke-width':3});
+  mk('circle',{cx:18,cy:18,r:15,fill:'none',stroke:'#ffffff66','stroke-width':3});
   const fg=mk('circle',{cx:18,cy:18,r:15,fill:'none',stroke:'#fff','stroke-width':3,'stroke-linecap':'round','stroke-dasharray':94.25,'stroke-dashoffset':94.25,transform:'rotate(-90 18 18)'});
   mk('rect',{x:14,y:14,width:8,height:8,rx:2,fill:'#fff'});
   return{s,set:p=>fg.setAttribute('stroke-dashoffset',94.25*(1-Math.max(.03,p)))}}
@@ -200,7 +259,7 @@ function getApp(a,l,e){
   if(l._busy){if(l._cancel)l._cancel();return}
   const key=a.name+(a.ver?' '+a.ver:''),r=ring(),orig=l.textContent,t0=performance.now(),inApp=location.protocol==='mep:';
   const ms=a.size?Math.min(5000,Math.max(1000,a.size/15728.64)):2000;let raf;
-  const end=good=>{cancelAnimationFrame(raf);l._busy=false;l._cancel=null;l.classList.remove('busy');l.textContent=good?'Get':orig;
+  const end=good=>{cancelAnimationFrame(raf);l._busy=false;l._cancel=null;l.classList.remove('busy');l.textContent=good&&orig!=='Reinstall'?'Get':orig;if(good)l.classList.remove('open');
     if(good){got(a);recent=[a,...recent.filter(x=>x.url!==a.url)].slice(0,20);put('mep-recent',recent);draw()}};
   l._busy=true;l.classList.add('busy');l.replaceChildren(r.s);
   if(PC){
@@ -316,6 +375,8 @@ window.addFromLink=u=>{if(typeof u==='string'&&ok(u)){if(!added.includes(u)){add
 const ACC=['#7c3aed','#2563eb','#16a34a','#db2777','#ea580c'];
 function accent(c){const s=document.documentElement.style;if(c)s.setProperty('--a',c);else s.removeProperty('--a')}
 accent(get('mep-accent',null));
+function tabNames(){const on=()=>!!get('mep-iconsonly',false),lab=v=>'Hide tab names: '+(v?'On':'Off'),b=el('button','',lab(on()));
+  b.onclick=()=>{const v=!on();put('mep-iconsonly',v);document.documentElement.classList.toggle('icons-only',v);b.textContent=lab(v)};return b}
 const ICONS=[['','Default','#7c3aed'],['blue','Blue','#2563eb'],['green','Green','#16a34a'],['pink','Pink','#db2777'],['orange','Orange','#ea580c'],['dark','Dark','#1f1f2a'],['3d','3D','#4c1d95']];
 function iconRow(){
   const h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.icon,r=el('div','row');
@@ -330,7 +391,7 @@ function settings(){
   const d=el('button','','Default');d.onclick=()=>{put('mep-accent',null);accent(null)};sw.append(d);
   const tb=el('button','','Replay welcome tour');tb.onclick=()=>{pg.remove();welcome(true)};
   const cl=el('button','','Clear all mep data');cl.onclick=()=>{if(cl.dataset.sure){try{Object.keys(localStorage).filter(k=>k.startsWith('mep-')).forEach(k=>localStorage.removeItem(k))}catch{}location.reload()}else{cl.dataset.sure=1;cl.textContent='Tap again to confirm'}};
-  bd.append(el('h3','','Installer'),pick_,el('h3','','App icon'),iconRow(),el('h3','','Accent color'),sw,el('h3','','Help'),tb,el('h3','','Data'),cl,el('p','','Your sources and updates are stored on this device, and in your private GitHub gist if you signed in.'),verEl());
+  bd.append(el('h3','','Installer'),pick_,el('h3','','App icon'),iconRow(),el('h3','','Tab bar'),tabNames(),el('h3','','Accent color'),sw,el('h3','','Help'),tb,el('h3','','Data'),cl,el('p','','Your sources and updates are stored on this device, and in your private GitHub gist if you signed in.'),verEl());
   ps.append(el('h2','','Settings'),bd);pg.append(top,ps);document.body.append(pg)}
 $('gear').onclick=settings;
 $('fadd').onclick=()=>{let j;try{j=JSON.parse($('ed').value)}catch{j=JSON.parse(TPL)}
@@ -354,9 +415,9 @@ function sheet(a){
   let pic=el('div','ph ic',a.name[0]);if(a.icon&&ok(a.icon)){pic=el('img','ic');pic.src=a.icon;pic.alt=''}
   t.append(el('b','',a.name),el('small','',[a.dev,a.ver].filter(Boolean).join(' · ')));hd.append(pic,t,heartBtn(a));
   const sc=openable(a);
-  if(a.url&&ok(a.url)){const g=el('a','get big',upd(a)?'Update':sc?'Open':'Get');g.href=link(a.url);
+  if(a.url&&ok(a.url)){const g=el('a','get big'+(sc&&!upd(a)?' open':''),upd(a)?'Update':sc?'Open':'Get');g.href=link(a.url);
     g.onclick=e=>{if(g.textContent==='Open'){e.preventDefault();location.href=sc+'://';return}getApp(a,g,e)};hd.append(g);
-    if(sc){const rb=el('a','get','Reinstall');rb.href=link(a.url);rb.onclick=e=>getApp(a,rb,e);row.append(rb)}}
+    if(sc){const rb=el('a','get ghost','Reinstall');rb.href=link(a.url);rb.onclick=e=>getApp(a,rb,e);row.append(rb)}}
   const tag=a.sub||(a.desc||'').split(/[.\n]/)[0].slice(0,70);
   if(tag)ps.append(el('h2','',tag));
   const pics=(a.shots||[]).filter(ok).slice(0,8);
@@ -391,7 +452,7 @@ function draw(){
     if(a.icon&&ok(a.icon)){pic=el('img');pic.src=a.icon;pic.alt=''}
     t.append(el('b','',a.name),el('small','',[a.dev,a.ver,'from '+a.from].filter(Boolean).join(', ')));
     row.append(pic,t,heartBtn(a));
-    if(a.url&&ok(a.url)){const sc=openable(a),l=el('a','get',upd(a)?'Update':sc?'Open':'Get');l.href=mode==='file'?a.url:mode+'://install?url='+encodeURIComponent(a.url);row.append(l);l.onclick=e=>{if(l.textContent==='Open'){e.preventDefault();e.stopPropagation();location.href=sc+'://';return}getApp(a,l,e)}}
+    if(a.url&&ok(a.url)){const sc=openable(a),l=el('a','get'+(sc&&!upd(a)?' open':''),upd(a)?'Update':sc?'Open':'Get');l.href=mode==='file'?a.url:mode+'://install?url='+encodeURIComponent(a.url);row.append(l);l.onclick=e=>{if(l.textContent==='Open'){e.preventDefault();e.stopPropagation();location.href=sc+'://';return}getApp(a,l,e)}}
     return row}));
   if(tab==='discover'&&sel.discover==='All'&&hits.length>5)$('list').prepend(featRow(hits));
   $('msg').textContent=tab==='discover'&&finding?'Finding apps on GitHub…':tab==='recent'?(hits.length?'':(sel.recent==='Saved'?'Tap the heart on an app to save it here.':'Nothing yet. Apps you tap Get on show up here.')):failed.length?'Could not load: '+failed.join(', '):hits.length?'':'No apps found.';
