@@ -31,6 +31,11 @@ ipcMain.handle('save', async (e, text) => {
   fs.writeFileSync(r.filePath, String(text)); return true;
 });
 
+ipcMain.handle('head', async (e, url) => {
+  if (!/^https:/.test(url)) throw new Error('https only');
+  const r = await net.fetch(url, { method: 'HEAD' });
+  return { status: r.status, size: +r.headers.get('content-length') || 0 };
+});
 ipcMain.handle('post', async (e, url, body) => {
   if (!/^https:\/\/github\.com\/login\//.test(url)) throw new Error('blocked');
   const r = await net.fetch(url, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' }, body: String(body) });
