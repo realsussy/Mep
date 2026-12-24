@@ -76,9 +76,18 @@ mep asks for the `gist` permission, which is GitHub's only option for gists. It 
 - **Apps tab chips:** All, A-Z, Newest, Size, Updates.
 - **Instant loading:** the last app list is cached, so mep opens with apps even offline.
 - **Share a source:** the Share button on a source opens `add.html`, whose button opens mep and adds it (`mepapp://add?url=...`). Upload `add.html` next to `install.html`.
-- **Settings (gear icon):** installer, app icon, accent color, replay tour, clear data. For app icons, upload the `icons` folder (five PNGs) to your repo before building.
+- **Settings (gear icon):** installer, app icon, accent color, replay tour, clear data. For app icons, upload the `icons` folder (six PNGs, including the 3D one) to your repo before building.
 - **Discover:** a Featured row at the top.
 - **meplink editor:** a form to add apps to your `apps.json`.
+
+## Also included
+
+- **Update check for mep:** the app compares its build number with your latest release (`v` releases for the IPA, `meplink-` releases for the PC app) and shows a Download banner on the Apps tab. The build number is added by the workflows.
+- **Starter packs:** after the first tour, pick Emulators, Games, Media or Tools to find sources. Also in Settings.
+- **Check link:** on an app's page. Apps with dead links get a warning on their card.
+- **Languages:** English and Greek (Settings > Language). It starts in Greek if your phone is in Greek.
+- **Accessibility:** a high-contrast mode (also follows your phone's setting), text that follows the iPhone text size, tab and card labels for screen readers.
+- **Landing page:** `landing.html`, available at your Pages address plus `/landing.html`.
 
 ## Notes
 
