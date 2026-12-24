@@ -12,6 +12,7 @@ jobs:
           APP=Payload/mep.app
           mkdir -p $APP
           cp index.html apps.json $APP/
+          sed -i '' "s/__BUILD__/${{ github.run_number }}/" "$APP/index.html"
           sips -z 120 120 icon.png --out "$APP/Icon@2x.png"
           sips -z 180 180 icon.png --out "$APP/Icon@3x.png"
           if [ -d icons ]; then
@@ -75,18 +76,23 @@ jobs:
                       if let u = q["u"], let target = URL(string: u), target.scheme == "https" {
                           var req = URLRequest(url: target)
                           req.setValue("application/json, */*", forHTTPHeaderField: "Accept")
+                          if q["m"] == "HEAD" { req.httpMethod = "HEAD" }
                           if q["m"] == "POST", target.host == "github.com", target.path.hasPrefix("/login/") {
                               req.httpMethod = "POST"
                               req.httpBody = (q["b"] ?? "").data(using: .utf8)
                               req.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
                           }
                           live.insert(ObjectIdentifier(task))
-                          URLSession.shared.dataTask(with: req) { data, _, _ in
+                          URLSession.shared.dataTask(with: req) { data, resp, _ in
                               DispatchQueue.main.async {
                                   guard self.live.remove(ObjectIdentifier(task)) != nil else { return }
                                   guard let data = data else { task.didFailWithError(URLError(.cannotConnectToHost)); return }
                                   task.didReceive(HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: ["Content-Type": "application/json"])!)
-                                  task.didReceive(data)
+                                  var out = data
+                                  if q["m"] == "HEAD", let h = resp as? HTTPURLResponse {
+                                      out = "{\"status\":\(h.statusCode),\"size\":\(h.expectedContentLength)}".data(using: .utf8)!
+                                  }
+                                  task.didReceive(out)
                                   task.didFinish()
                               }
                           }.resume()

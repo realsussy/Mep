@@ -24,6 +24,7 @@ jobs:
         run: |
           cd meplink
           cp ../index.html ../apps.json ../icon.png .
+          sed -i "s/__BUILD__/${{ github.run_number }}/" index.html
           npm install
           npx electron-builder ${{ matrix.target }} --publish never
       - uses: actions/upload-artifact@v4
